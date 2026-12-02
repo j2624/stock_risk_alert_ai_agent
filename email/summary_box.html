@@ -1,0 +1,37 @@
+<div style="font-family:Arial,sans-serif;max-width:650px;margin:0 auto 16px;border:2px solid {{ ({GREEN:'#15803d',AMBER:'#b45309',RED:'#dc2626'})[$json.financial_signal?.risk_level] || '#64748b' }};border-radius:14px;padding:18px;background:#ffffff;color:#10243d;">
+<div style="font-size:15px;font-weight:bold;color:#64748b;">IN SIMPLE WORDS</div>
+<div style="font-size:22px;font-weight:bold;margin-top:6px;">
+{{ ({GREEN:'🟢 LOWER RISK',AMBER:'🟡 MEDIUM RISK',RED:'🔴 HIGH RISK'})[$json.financial_signal?.risk_level] || '⚪ COULD NOT CHECK' }}
+</div>
+<p style="font-size:16px;margin:8px 0;">
+{{ ({GREEN:'Expected daily price swings are on the lower side. Losses are still possible.',AMBER:'Expected daily price swings are moderate. Be careful.',RED:'Expected daily price swings are large. Bigger losses can happen quickly.'})[$json.financial_signal?.risk_level] || 'We could not check this stock reliably today. Please do not treat it as safe.' }}
+</p>
+<p style="font-size:16px;margin:8px 0;">
+💰 {{ (() => {
+  const c = $json.quantitative_risk?.currency || 'USD';
+  const sym = ({USD:'$',INR:'₹',GBP:'£',EUR:'€',JPY:'¥',HKD:'HK$',CAD:'C$',AUD:'A$',BRL:'R$'})[c] || '';
+  const amt = ({INR:10000,JPY:100000})[c] || 1000;
+  const v = $json.quantitative_risk?.VaR_95_percent;
+  const ok = ['GREEN','AMBER','RED'].includes($json.financial_signal?.risk_level) && Number.isFinite(v);
+  if (!ok) return 'No reliable money estimate today.';
+  const loss = amt * (1 - Math.exp(-v / 100));
+  return 'If you invest ' + sym + amt.toLocaleString('en-US') + ', on a bad day you could lose about ' + sym + loss.toFixed(0) + ' or more. On most days (19 out of 20) the loss should be smaller.';
+})() }}
+</p>
+<p style="font-size:16px;margin:8px 0;">
+{{ (() => {
+  const lvl = $json.financial_signal?.risk_level;
+  const w = ($json.safety_assessment?.warnings || []).join(' ');
+  const fresh = $json.safety_assessment?.data_freshness?.data_status;
+  if (!['GREEN','AMBER','RED'].includes(lvl)) {
+    if (w.includes('Extreme returns')) return '⚠️ Self-check: we saw a very big price jump in the last 30 days, so we did not give a colour. Please double-check before relying on this.';
+    if (w.includes('High model disagreement')) return '⚠️ Self-check: our two risk models disagreed, so we did not give a colour.';
+    return '⚠️ Self-check: something did not look right, so we did not give a colour.';
+  }
+  if (fresh === 'DELAYED ONE SESSION') return '⚠️ Self-check: passed, but prices are one trading day old.';
+  return '✅ Self-check: passed (fresh prices, calculation OK).';
+})() }}
+</p>
+<p style="font-size:14px;margin:8px 0 0;color:#475569;">This is a risk check, not a buy or sell tip. You make the decision. Full details below.</p>
+</div>
+

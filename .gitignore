@@ -1,0 +1,5 @@
+venv/
+__pycache__/
+risk_reports/
+*.pyc
+.env

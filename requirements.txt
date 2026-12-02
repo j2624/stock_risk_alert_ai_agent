@@ -1,0 +1,13 @@
+numpy
+pandas
+requests
+yfinance
+arch
+scipy
+torch
+transformers
+sentence-transformers
+scikit-learn
+fastapi
+uvicorn
+pandas-market-calendars==5.7.0

@@ -1,0 +1,211 @@
+<div style="font-family:Arial,sans-serif;max-width:650px;margin:auto;color:#10243d;background:#ffffff;">
+
+<h2 style="background:#10243d;color:white;padding:20px;text-align:center;border-radius:10px;">
+Stock Risk Alert AI Agent
+</h2>
+
+<p style="text-align:center;color:#64748b;">
+PRIVATE TEST REPORT
+</p>
+
+<h2 style="text-align:center;">
+{{ $json.company }} ({{ $json.ticker }})
+</h2>
+
+<div style="background:#f1f5f9;padding:20px;border-radius:12px;text-align:center;">
+
+<h3>YOUR FINANCIAL RISK SIGNAL</h3>
+
+<div style="background:#20252b;width:90px;padding:12px;margin:auto;border-radius:18px;">
+
+<div style="height:65px;width:65px;margin:8px auto;border-radius:50%;background:{{ $json.financial_signal?.risk_level === 'RED' ? '#ef4444' : '#493333' }};"></div>
+
+<div style="height:65px;width:65px;margin:8px auto;border-radius:50%;background:{{ $json.financial_signal?.risk_level === 'AMBER' ? '#fbbf24' : '#494333' }};"></div>
+
+<div style="height:65px;width:65px;margin:8px auto;border-radius:50%;background:{{ $json.financial_signal?.risk_level === 'GREEN' ? '#22c55e' : '#33493b' }};"></div>
+
+</div>
+
+<h2 style="color:{{ ({GREEN:'#15803d',AMBER:'#b45309',RED:'#dc2626',GREY:'#64748b'})[$json.financial_signal?.risk_level] || '#64748b' }};">
+{{ $json.financial_signal?.risk_level || 'GREY' }}
+</h2>
+
+<p>
+{{ $json.financial_signal?.message || 'Unable to assess reliably.' }}
+</p>
+
+<p><b>Forecast:</b> Next Trading Day</p>
+
+</div>
+
+<div style="background:#eef6ff;padding:20px;border-radius:10px;margin-top:15px;">
+
+<h3>DAILY RISK CHANGE</h3>
+
+<p><b>Status:</b>
+{{ $json.risk_change?.status || 'UNAVAILABLE' }}
+</p>
+
+<p><b>Previous risk:</b>
+{{ $json.risk_change?.previous_level || 'Not available' }}
+</p>
+
+<p><b>Current risk:</b>
+{{ $json.financial_signal?.risk_level || 'GREY' }}
+</p>
+
+<p><b>Previous data date:</b>
+{{ $json.risk_change?.previous_date || 'Not available' }}
+</p>
+
+<p><b>Current data date:</b>
+{{ $json.risk_change?.current_date || 'Not available' }}
+</p>
+
+<p>
+{{ $json.risk_change?.message || 'Risk comparison unavailable.' }}
+</p>
+
+<p style="font-weight:bold;">
+New change alert:
+{{ $json.risk_change?.alert_required === true ? 'YES' : 'NO' }}
+</p>
+
+</div>
+
+<div style="background:#fff7ed;padding:20px;border-radius:10px;margin-top:15px;">
+
+<h3>WHAT DOES THIS MEAN FOR YOUR MONEY?</h3>
+
+<p>Illustrative investment: <b>$1,000</b></p>
+
+<h2 style="color:#b45309;">
+{{ ['GREEN','AMBER','RED'].includes($json.financial_signal?.risk_level) && Number.isFinite($json.quantitative_risk?.VaR_95_percent) ? '$' + (1000 * (1 - Math.exp(-$json.quantitative_risk.VaR_95_percent / 100))).toFixed(2) : 'Unavailable' }}
+</h2>
+
+<p>Estimated one-day loss threshold at 95% confidence, according to the experimental model.</p>
+
+<p>This is not the maximum possible loss. Actual losses may be substantially higher.</p>
+
+</div>
+
+<div style="background:#f8fafc;padding:20px;border-radius:10px;margin-top:15px;">
+
+<h3>QUANTITATIVE RISK ANALYSIS</h3>
+
+<p><b>Daily volatility:</b>
+{{ Number.isFinite($json.quantitative_risk?.daily_volatility_percent) ? $json.quantitative_risk.daily_volatility_percent.toFixed(2) + '%' : 'Unavailable' }}
+</p>
+
+<p><b>95% VaR:</b>
+{{ Number.isFinite($json.quantitative_risk?.VaR_95_percent) ? $json.quantitative_risk.VaR_95_percent.toFixed(2) + '%' : 'Unavailable' }}
+</p>
+
+<p><b>99% VaR:</b>
+{{ Number.isFinite($json.quantitative_risk?.VaR_99_percent) ? $json.quantitative_risk.VaR_99_percent.toFixed(2) + '%' : 'Unavailable' }}
+</p>
+
+<p><b>95% Expected Shortfall:</b>
+{{ Number.isFinite($json.quantitative_risk?.ES_95_percent) ? $json.quantitative_risk.ES_95_percent.toFixed(2) + '%' : 'Unavailable' }}
+</p>
+
+<p><b>99% Expected Shortfall:</b>
+{{ Number.isFinite($json.quantitative_risk?.ES_99_percent) ? $json.quantitative_risk.ES_99_percent.toFixed(2) + '%' : 'Unavailable' }}
+</p>
+
+<p style="font-size:12px;">VaR and Expected Shortfall are expressed in daily log-return percentage units.</p>
+
+<p><b>Model:</b>
+{{ $json.quantitative_risk?.model }}
+</p>
+
+</div>
+
+<div style="background:#f1f5f9;padding:20px;border-radius:10px;margin-top:15px;">
+
+<h3>AI NEWS INTELLIGENCE</h3>
+
+<p><b>Market sentiment:</b>
+{{ $json.news_intelligence?.sentiment_status }}
+</p>
+
+<p><b>News coverage:</b>
+{{ $json.news_intelligence?.news_coverage_percent }}%
+</p>
+
+<p><b>Eligible news events:</b>
+{{ $json.news_intelligence?.eligible_events }}
+</p>
+
+<p><b>News quality:</b>
+{{ $json.news_intelligence?.news_quality_status }}
+</p>
+
+<p>News sentiment is supplementary information, not a trading recommendation.</p>
+
+</div>
+
+<div style="background:#fef3c7;padding:20px;border-radius:10px;margin-top:15px;">
+
+<h3>TECHNICAL SAFETY ASSESSMENT</h3>
+
+<p><b>Technical status:</b>
+{{ $json.safety_assessment?.technical_status || 'UNAVAILABLE' }}
+</p>
+
+<p><b>Model convergence:</b>
+{{ $json.quantitative_risk?.model_converged === true ? 'YES' : 'NO' }}
+</p>
+
+<p><b>Model disagreement:</b>
+{{ $json.model_monitoring?.disagreement_status }}
+</p>
+
+<p><b>Data freshness:</b>
+{{ $json.safety_assessment?.data_freshness?.data_status }}
+</p>
+
+<p><b>Latest market data:</b>
+{{ $json.quantitative_risk?.latest_stock_data?.slice(0,10) }}
+</p>
+
+<p><b>Warnings:</b>
+{{ $json.safety_assessment?.warnings?.join('; ') || 'None reported' }}
+</p>
+
+<p><b>Commercially validated:</b> NO</p>
+
+<p><b>Report generated:</b>
+{{ $json.report_generated_at }}
+</p>
+
+</div>
+
+<div style="background:#f8fafc;padding:20px;border-radius:10px;margin-top:15px;">
+
+<h3>UNDERSTANDING YOUR SIGNAL</h3>
+
+<p>🟢 GREEN — Lower estimated risk</p>
+
+<p>🟡 AMBER — Be cautious</p>
+
+<p>🔴 RED — High estimated risk</p>
+
+<p>⚪ GREY — Unable to assess reliably</p>
+
+</div>
+
+<div style="background:#10243d;color:white;padding:20px;margin-top:15px;border-radius:10px;font-size:12px;">
+
+<b>IMPORTANT FINANCIAL DISCLAIMER</b>
+
+<p>This experimental report is for private paper testing only. Financial signals represent estimated short-term risk, not recommendations to buy, sell or hold investments. Green does not guarantee safety. Predictions may be inaccurate and losses remain possible. Independent financial validation is pending.</p>
+
+<p style="text-align:center;">
+Stock Risk Alert AI Agent<br>
+We assess the risk. You make the decision.
+</p>
+
+</div>
+
+</div>

@@ -1,0 +1,10 @@
+{{ (() => {
+  const m = {'India (NSE)':'.NS','India (BSE)':'.BO','United States':'','United Kingdom':'.L','Germany':'.DE','France':'.PA','Netherlands':'.AS','Japan':'.T','Hong Kong':'.HK','Canada':'.TO','Australia':'.AX','Brazil':'.SA'};
+  let t = ($json['Stock Ticker'] || 'AAPL').trim().toUpperCase().replace(/\s+/g, '');
+  if (!t.includes('.')) {
+    const s = m[$json['Market']] ?? '';
+    if (s === '.HK' && /^\d+$/.test(t)) t = t.padStart(4, '0');
+    t = t + s;
+  }
+  return 'https://<your-modal-app>.modal.run/risk?ticker=' + encodeURIComponent(t) + '&company_name=' + encodeURIComponent(($json['Company Name'] || 'Apple').trim());
+})() }}

@@ -1,0 +1,1 @@
+{"model":"GARCH(1,1) Student-t","risk_metric":"VaR_95","forecast_horizon":"Next Trading Day","green_threshold":2.418991048119106,"red_threshold":4.262167018491684,"stocks_tested":20,"validation_status":"Experimental","commercially_validated":false} 

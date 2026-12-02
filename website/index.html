@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stock Risk Alert</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE futuristic risk command centre, per the owner's reference images
+   IDEA a market control room: one globe of exchanges, traffic-light signals, the report as it lands in an inbox
+   PICTURE rotating dotted globe with exchange hubs and signal arcs from New York
+   COLOUR deep navy night, holographic cyan glow, signal green / amber / red, grey for unknown
+   TYPE Inter Tight 600 display + Inter text
+   LAYOUT laptop: title left, globe right in a black band; phone: title, globe, button stacked */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#050b18;--panel:#0a1630;--soft:#0d1c3a;--ink:#e6f1ff;--mute:#93a7c4;--line:#1c3360;--cyan:#22d3ee;--red:#ff3b30;--amber:#f5b324;--green:#22c55e;--grey:#8a97ab;--night:#030814}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4vw,44px)}
+h3{font-size:20px;line-height:1.2}
+p{margin:0}
+a{color:inherit}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;background:var(--cyan);color:#03121a;box-shadow:0 0 24px rgba(34,211,238,.45);font:600 16px Inter,sans-serif;text-decoration:none;border:0;cursor:pointer;transition:transform .15s,background .15s;white-space:nowrap}
+.btn:hover{background:#67e8f9}.btn:active{transform:translateY(1px)}
+.btn:focus-visible,button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.ghost{background:transparent;color:var(--cyan);border:1.5px solid var(--cyan);box-shadow:none}
+.ghost:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+nav{position:sticky;top:0;z-index:5;background:rgba(3,8,20,.88);backdrop-filter:blur(10px);color:#fff;border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:10px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;font:700 18px "Inter Tight",sans-serif;text-decoration:none;margin-right:auto}
+.lights{display:inline-flex;gap:4px;padding:5px 6px;background:#0d1c3a;border-radius:999px}
+.lights i{width:9px;height:9px;border-radius:50%;display:block}
+.links{display:flex;gap:18px;flex-wrap:wrap}
+.links a{text-decoration:none;color:#c9d0d6;font-size:15px;padding:10px 0}
+.links a:hover{color:#fff}
+nav .btn{min-height:40px;font-size:15px;padding:0 16px}
+.hero{background:radial-gradient(ellipse 60% 70% at 72% 50%,rgba(34,211,238,.16),transparent 70%),linear-gradient(180deg,var(--night),var(--bg));color:var(--ink)}
+.hero h1 span{color:var(--cyan);text-shadow:0 0 28px rgba(34,211,238,.5)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px;align-items:center}
+.hero h1{font-size:clamp(40px,5.6vw,64px)}
+.lede{font-size:18px;color:#b6c6dc;margin:20px 0 28px;max-width:34em}
+.tag{font-style:italic;color:#fff;font-size:18px;margin-top:18px}
+.acts{display:flex;gap:12px;flex-wrap:wrap}
+.note{font-size:13px;color:#99a3ab;margin-top:16px}
+.globe{position:relative;aspect-ratio:1;max-height:600px;width:100%}
+.globe canvas{position:absolute;inset:0;width:100%;height:100%}
+.hub{position:absolute;font:600 13px Inter,sans-serif;color:#bfefff;text-shadow:0 0 6px #030814;pointer-events:none;white-space:nowrap;transform:translate(10px,-50%)}
+.strip{background:var(--bg)}
+.chip{position:absolute;background:rgba(10,22,48,.82);border:1px solid rgba(34,211,238,.45);border-radius:12px;padding:10px 14px;box-shadow:0 0 22px rgba(34,211,238,.18);backdrop-filter:blur(6px);display:grid;gap:2px;min-width:9.5em}
+.chip span{font-size:13px;color:var(--mute)}
+.chip em{font-style:normal}
+.chip b{font:600 22px 'Inter Tight',sans-serif;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:8px}
+.chip i{width:10px;height:10px;border-radius:50%;display:block}
+.c1{left:0;top:10%}.c2{right:0;top:38%}.c3{left:4%;bottom:8%}
+.strip .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--line);border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.sig{background:var(--soft);padding:18px;display:flex;gap:14px;align-items:flex-start}
+.dot{flex:none;width:22px;height:22px;border-radius:50%;margin-top:2px;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 22%,transparent);background:currentColor}
+.sig b{display:block;font:600 17px "Inter Tight",sans-serif}
+.sig span{color:var(--mute);font-size:15px}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 9px color-mix(in srgb,currentColor 0%,transparent)}}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px 40px;flex-wrap:wrap;margin-bottom:28px}
+.head p{max-width:36em;color:var(--mute)}
+.rep{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:20px}
+.tabs{display:flex;flex-direction:column;gap:10px}
+.tab{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;text-align:left;min-height:64px;padding:12px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;cursor:pointer}
+.tab:hover{border-color:var(--mute)}
+.tab[aria-selected=true]{border-color:var(--cyan);background:var(--panel);box-shadow:0 0 18px rgba(34,211,238,.3)}
+.tab b{font:600 17px "Inter Tight",sans-serif;display:block}
+.tab small{color:var(--mute);font-size:14px}
+.tab .v{font:600 17px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.amt{margin-top:8px;padding:16px;border-radius:12px;background:var(--panel)}
+.amt label{display:flex;justify-content:space-between;font-weight:600;font-size:15px;margin-bottom:8px}
+.amt output{font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--cyan);cursor:pointer}
+.presets{display:flex;gap:8px;flex-wrap:wrap}
+.presets button{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
+.presets button:hover{border-color:var(--ink)}
+.r3wrap{position:relative;height:clamp(320px,48vw,480px);border:1px solid var(--line);border-radius:16px;background:radial-gradient(ellipse at 50% 30%,rgba(34,211,238,.12),transparent 70%),#050b18;overflow:hidden;touch-action:pan-y;cursor:grab}
+.r3wrap canvas{position:absolute;inset:0;width:100%;height:100%}
+.r3tags{position:absolute;inset:0;pointer-events:none}
+.r3tag{position:absolute;transform:translate(-50%,-100%);font:600 13px 'Inter Tight',sans-serif;color:#e6f1ff;text-align:center;white-space:nowrap;text-shadow:0 0 6px #030814}
+.r3tag small{display:block;font:500 12px Inter,sans-serif;color:#93a7c4}
+.r3legend{display:flex;flex-wrap:wrap;gap:10px 20px;margin-top:14px;font-size:14px;color:var(--mute)}
+.r3legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#symq{width:100%;max-width:520px;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:16px Inter,sans-serif;margin-bottom:16px}
+#symq:focus{outline:2px solid var(--cyan);outline-offset:2px}
+.symgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:10px}
+.sym{border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.sym b{font:600 16px 'Inter Tight',sans-serif}
+.sym code{font:700 15px 'Inter Tight',sans-serif;color:var(--cyan);background:rgba(34,211,238,.1);padding:3px 8px;border-radius:6px;grid-row:span 2}
+.sym span{font-size:13px;color:var(--mute)}
+.plain{border:2px solid var(--grey);border-radius:14px;padding:16px 18px;display:grid;gap:8px;background:var(--soft)}
+.plain .lbl{font-size:13px;color:var(--mute);font-weight:600}
+.plain .lvl{font:700 22px 'Inter Tight',sans-serif}
+.plain p{font-size:16px}
+.mail{box-shadow:0 0 40px rgba(34,211,238,.12);border:1.5px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg)}
+.mhead{padding:14px 20px;background:var(--panel);font-size:14px;color:var(--mute);display:grid;gap:2px}
+.mhead b{color:var(--ink);font-size:16px}
+.mbody{padding:22px 20px;display:grid;gap:20px}
+.verdict{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.tl{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:14px;background:var(--night)}
+.tl i{width:22px;height:22px;border-radius:50%;background:#2a3036;transition:background .4s,box-shadow .4s}
+.big{font:700 clamp(40px,6vw,56px)/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.cap{color:var(--mute);font-size:15px}
+.meter{position:relative;height:16px;border-radius:999px;background:linear-gradient(90deg,var(--green) 0 44%,var(--amber) 44% 77.5%,var(--red) 77.5%);opacity:.9}
+.needle{position:absolute;top:-6px;width:4px;height:28px;border-radius:2px;background:var(--ink);transform:translateX(-2px);transition:left .9s cubic-bezier(.2,.8,.2,1)}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px}
+.fact{background:var(--soft);border-radius:10px;padding:12px}
+.fact b{display:block;font:600 22px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.fact span{font-size:13px;color:var(--mute)}
+.small{font-size:13px;color:var(--mute)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;counter-reset:s}
+.step{border:1px solid var(--line);background:var(--soft);border-radius:14px;padding:20px;display:grid;gap:12px;align-content:start}
+.step svg{width:56px;height:56px}
+.step p{color:var(--mute);font-size:15px}
+.tick{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5em,1fr));gap:10px}
+.tk{border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:12px 14px}
+.tk b{display:block;font:600 18px 'Inter Tight',sans-serif;color:var(--cyan)}
+.tk span{font-size:14px;color:var(--mute)}
+.tk.soon{border-style:dashed;background:transparent}
+.tk.soon b{color:var(--ink)}
+.research{background:linear-gradient(180deg,var(--bg),var(--panel))}
+.rgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px}
+.card{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:22px;display:grid;gap:14px;align-content:start}
+.mrow{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:4px 16px;padding:12px 0;border-top:1px solid var(--line)}
+.mrow:first-of-type{border-top:0}
+.mrow b{font-weight:600}
+.mrow span{color:var(--mute);font-size:15px}
+.status{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.status li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
+.status .dot{width:14px;height:14px;margin-top:5px;box-shadow:none}
+ol.q{margin:0;padding-left:1.3em;display:grid;gap:6px;color:var(--mute)}
+.cta{background:radial-gradient(ellipse 50% 90% at 80% 50%,rgba(34,211,238,.18),transparent 70%),var(--night);color:var(--ink)}
+.cta .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.cta p{color:#c9d0d6;margin-top:10px}
+footer{background:var(--night);color:var(--mute);border-top:1px solid var(--line);font-size:14px}
+footer .wrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px}
+footer a{color:#eef1f3}
+.flinks{display:flex;flex-direction:column;gap:8px}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.strip .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.rep,.rgrid{grid-template-columns:minmax(0,1fr)}.tabs{flex-direction:row;flex-wrap:wrap}.tab{flex:1 1 200px}}
+@media(max-width:720px){.links{display:none}.hero .wrap{grid-template-columns:minmax(0,1fr)}.globe{max-height:420px;order:-1;margin-top:-10px}footer .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.chip{padding:8px 10px;min-width:0}.chip b{font-size:18px}.steps,.strip .wrap{grid-template-columns:minmax(0,1fr)}.mrow{grid-template-columns:minmax(0,1fr)}.hero h1{font-size:38px}.hub{display:none}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}.needle,.tl i{transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top"><span class="lights" aria-hidden="true"><i style="background:var(--red)"></i><i style="background:var(--amber)"></i><i style="background:var(--green)"></i></span>Stock Risk Alert</a>
+    <div class="links"><a href="#signals">Signals</a><a href="#reports">Sample reports</a><a href="#how">How it works</a><a href="#risk3d">3D risk</a><a href="#symbols">Find symbol</a><a href="#stocks">Markets</a><a href="#research">Research</a></div>
+    <a class="btn form-link" href="https://jyothi26prabhu.app.n8n.cloud/form/00304afa-b46a-4d10-b93b-63e95b3af463">Try it free</a>
+  </div>
+</nav>
+
+<header class="hero band" id="top">
+  <div class="wrap">
+    <div>
+      <h1>Know a stock's <span>risk</span> before you invest</h1>
+      <p class="lede">Pick a stock from the US, UK, India or another supported market, enter your email, and our AI agent sends you a plain-English risk report with traffic-light signals, an estimated one-day loss threshold and a read of the latest financial news.</p>
+      <div class="acts">
+        <a class="btn form-link" href="https://jyothi26prabhu.app.n8n.cloud/form/00304afa-b46a-4d10-b93b-63e95b3af463">Get my free risk report</a>
+        <a class="btn ghost" href="#reports">See a sample report</a>
+      </div>
+      <p class="tag">We assess the risk. You make the decision.</p>
+      <p class="note">Free private testing · US, UK, India and more · Access details available on request</p>
+    </div>
+    <div class="globe" id="globe" aria-label="Rotating globe of world stock exchanges">
+      <canvas id="gc"></canvas>
+      <div class="chip c1"><span>AAPL one-day VaR 95%</span><b><i style="background:var(--green)"></i><em class="cnt" data-to="2.27" data-s="%">0%</em></b></div>
+      <div class="chip c2"><span>AAPL daily volatility</span><b><i style="background:var(--green)"></i><em class="cnt" data-to="1.53" data-s="%">0%</em></b></div>
+      <div class="chip c3"><span>AMZN loss threshold on $1,000</span><b><i style="background:var(--amber)"></i><em class="cnt" data-to="39.43" data-p="$">$0</em></b></div>
+    </div>
+  </div>
+</header>
+
+<section class="strip band" id="signals" aria-label="Risk signals">
+  <div class="wrap">
+    <div class="sig" style="color:var(--green)"><i class="dot pulse"></i><div><b style="color:var(--ink)">Green</b><span>Lower estimated risk · VaR 95% up to 2.42%</span></div></div>
+    <div class="sig" style="color:var(--amber)"><i class="dot pulse" style="animation-delay:.6s"></i><div><b style="color:var(--ink)">Amber</b><span>Elevated estimated risk · between 2.42% and 4.26%</span></div></div>
+    <div class="sig" style="color:var(--red)"><i class="dot pulse" style="animation-delay:1.2s"></i><div><b style="color:var(--ink)">Red</b><span>High estimated risk · VaR 95% of 4.26% or more</span></div></div>
+    <div class="sig" style="color:var(--grey)"><i class="dot"></i><div><b style="color:var(--ink)">Grey</b><span>Stale data, failed checks or models disagree</span></div></div>
+  </div>
+</section>
+
+<section class="band" id="reports">
+  <div class="wrap">
+    <div class="head">
+      <h2>Sample risk reports</h2>
+      <p>Choose a stock and an amount to see how the report reads. Figures come from our recent experimental analysis and are illustrative, not live prices.</p>
+    </div>
+    <div class="rep">
+      <div>
+        <div class="tabs" role="tablist" id="tabs"></div>
+        <div class="amt">
+          <label for="amount">Illustrative investment <output id="amtOut">$1,000</output></label>
+          <input type="range" id="amount" min="100" max="20000" step="100" value="1000">
+          <div class="presets" id="presets"></div>
+        </div>
+      </div>
+      <article class="mail" aria-live="polite">
+        <div class="mhead"><b id="subj">Your Stock Risk Report</b><span id="when">From Stock Risk Alert AI Agent · Sample</span></div>
+        <div class="mbody">
+          <div class="plain" id="plain"></div>
+          <div class="verdict">
+            <div class="tl" aria-hidden="true"><i id="lr"></i><i id="la"></i><i id="lg"></i></div>
+            <div>
+              <div class="cap">Estimated one-day loss threshold</div>
+              <div class="big" id="loss">$0</div>
+              <div class="cap" id="pct"></div>
+            </div>
+          </div>
+          <div>
+            <div class="meter"><i class="needle" id="needle"></i></div>
+            <div class="scale"><span>0%</span><span>2.42%</span><span>4.26%</span><span>5.5%</span></div>
+          </div>
+          <div class="facts" id="facts"></div>
+          <p id="summary"></p>
+          <p class="small">Sample from our free beta. Real losses can be bigger. Not investment advice · invest at your own risk.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+
+<section class="band" id="risk3d" style="padding-top:0">
+  <div class="wrap">
+    <div class="head"><h2>Risk across markets, in 3D</h2><p>Each bar is a real result from the engine: taller means a bigger estimated one-day loss (VaR 95%). Drag to turn it.</p></div>
+    <div class="r3wrap"><canvas id="r3" aria-label="3D bar chart of next-day VaR 95% for seven tested stocks"></canvas><div class="r3tags" id="r3tags"></div></div>
+    <div class="r3legend">
+      <span><i style="background:var(--green)"></i>Green · VaR up to 2.42%</span>
+      <span><i style="background:var(--amber)"></i>Amber · 2.42% to 4.26%</span>
+      <span><i style="background:var(--red)"></i>Red · 4.26% or more</span>
+      <span><i style="background:var(--grey)"></i>Grey · no colour given (safety check)</span>
+    </div>
+    <p class="small" style="margin-top:10px">Engine test runs, 29 Nov to 2 Dec 2026 (MSFT and AMZN from earlier analysis). Not live prices, not investment advice.</p>
+  </div>
+</section>
+
+<section class="band" id="how" style="padding-top:0">
+  <div class="wrap">
+    <div class="head"><h2>How it works</h2><p>Four steps from a ticker to a report in your inbox.</p></div>
+    <div class="steps" id="steps"></div>
+  </div>
+</section>
+
+
+<section class="band" id="stocks" style="padding-top:0">
+  <div class="wrap">
+    <div class="head"><h2>Markets covered</h2><p>Testing starts with 20 large US companies. The engine now also accepts stocks from 11 more exchanges. London and India have passed live tests; the others are supported and being tested.</p></div>
+    <h3 style="margin-bottom:14px">US stocks · the original 20 test stocks (other US tickers work too)</h3>
+    <div class="tick" id="tick"></div>
+    <h3 style="margin:28px 0 14px">Also supported now · early testing</h3>
+    <div class="tick" id="next"></div>
+    <p class="small" style="margin-top:14px">Use the Yahoo Finance ticker: RELIANCE.NS for India, HSBA.L for London, SAP.DE for Germany, 7203.T for Japan. Each market uses its own trading calendar, currency and news. Signal thresholds were set on US stocks, so outside the US the colours are indicative and the report says so.</p>
+  </div>
+</section>
+
+
+<section class="band" id="symbols" style="padding-top:0">
+  <div class="wrap">
+    <div class="head"><h2>Find your stock symbol</h2><p>On the form, type the symbol in Stock Ticker and choose the Market. No dot needed.</p></div>
+    <input id="symq" type="search" placeholder="Search a company, e.g. Reliance, Apple, HSBC" aria-label="Search companies">
+    <div class="symgrid" id="symgrid"></div>
+    <p class="small" style="margin-top:12px" id="symnone" hidden>No match in this list. Try the tip below.</p>
+    <p class="small" style="margin-top:12px">Not in this list? Search “company name + Yahoo Finance” on Google. The symbol is shown next to the name, e.g. Toyota Motor (7203.T): type 7203 and choose Japan.</p>
+  </div>
+</section>
+
+<section class="research band" id="research">
+  <div class="wrap">
+    <div class="head"><h2>Research and validation</h2><p>The agent is built on standard financial risk methods and is being tested openly before any commercial launch.</p></div>
+    <div class="rgrid">
+      <div class="card">
+        <h3>The method</h3>
+        <div id="method"></div>
+      </div>
+      <div style="display:grid;gap:24px;align-content:start">
+        <div class="card">
+          <h3>Where validation stands</h3>
+          <ul class="status">
+            <li><i class="dot" style="color:var(--green);background:var(--green)"></i><span>Engine built in Python (GARCH, FinBERT) and served as a secured API</span></li>
+            <li><i class="dot" style="color:var(--green);background:var(--green)"></i><span>Live as a form-to-email agent for stocks in 12 markets</span></li>
+            <li><i class="dot" style="color:var(--amber);background:var(--amber)"></i><span>Private testing now, collecting tester feedback; US, London and India passing live tests</span></li>
+            <li><i class="dot" style="color:var(--grey);background:var(--grey)"></i><span>Signal thresholds and commercial validation still to come</span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>What we ask testers</h3>
+          <ol class="q">
+            <li>Was the form easy to use?</li>
+            <li>Did you receive the report successfully?</li>
+            <li>Were the risk signals easy to understand?</li>
+            <li>Did the report improve your understanding of risk?</li>
+            <li>What extra information would help?</li>
+            <li>Would you use it regularly once independently validated?</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta band">
+  <div class="wrap">
+    <div>
+      <h2>Try the agent on your stock</h2>
+      <p>Free during private testing. Your report arrives by email.</p>
+    </div>
+    <a class="btn form-link" href="https://jyothi26prabhu.app.n8n.cloud/form/00304afa-b46a-4d10-b93b-63e95b3af463">Get my free risk report</a>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <div>
+      <p><b style="color:#eef1f3">Stock Risk Alert AI Agent</b> · built by Jyothi Prabhu</p>
+      <p style="margin-top:10px">This is an experimental AI tool undergoing financial validation, for private educational and paper-testing purposes only. It does not provide investment recommendations and should not be used to make actual investment decisions. Invest at your own risk.</p>
+    </div>
+    <div class="flinks">
+      <a href="https://www.kaggle.com/jyothiprabhu">Research notebooks on Kaggle</a>
+      <a href="https://github.com/j2624">Code on GitHub</a>
+      <a class="form-link" href="https://jyothi26prabhu.app.n8n.cloud/form/00304afa-b46a-4d10-b93b-63e95b3af463">Open the risk report form</a>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const FORM_URL='https://jyothi26prabhu.app.n8n.cloud/form/00304afa-b46a-4d10-b93b-63e95b3af463';
+for(const a of document.querySelectorAll('.form-link')){a.href=FORM_URL}
+
+const COL={green:'#1fa35b',amber:'#f2a516',red:'#e8251a',grey:'#8a949c'};
+const STOCKS=[
+ {t:'AAPL',n:'Apple',p:2.2696,s:'green',c:'USD',chk:'pass',when:'Model run 29 Nov 2026 · prices to 27 Nov 2026',facts:[['1.53%','Forecast daily volatility'],['3.35%','Expected shortfall 95%'],['3.92%','VaR 99%'],['5.31%','Expected shortfall 99%'],['0.978','Volatility persistence'],['1,254','Trading days modelled'],['+0.012','News sentiment, neutral or mixed'],['88%','News coverage, 44 of 50 events'],['Low','Model disagreement, 0.49%']],sum:'Green: lower estimated risk, though losses remain possible. On 95 of 100 trading days the next-day loss is estimated to stay under this threshold; on the worst 5% of days the average loss is estimated near 3.35%. News over the past week reads neutral or mixed, and the Student-t and Normal GARCH models agree closely.'},
+ {t:'MSFT',n:'Microsoft',p:2.8533,s:'amber',c:'USD',chk:null,when:'Earlier experimental analysis',facts:[['2.85%','VaR 95%'],['Amber','Signal']],sum:'Amber: be cautious, elevated estimated risk. The next-day VaR sits above the 2.42% green limit, so short-term swings may be larger than for Apple.'},
+ {t:'AMZN',n:'Amazon',p:4.0229,s:'amber',c:'USD',chk:null,when:'Earlier experimental analysis',facts:[['4.02%','VaR 95%'],['Amber','Signal']],sum:'Amber: be cautious, elevated estimated risk and the highest of these three samples, still below the 4.26% red line.'},
+ {t:'HSBA.L',n:'HSBC · London',p:2.65,s:'amber',c:'GBP',chk:'delayed',when:'Live engine run 2 Dec 2026 · prices to 30 Nov 2026',facts:[['1.98%','Forecast daily volatility'],['4.31%','Expected shortfall 95%'],['5.08%','VaR 99%'],['7.60%','Expected shortfall 99%'],['Neutral','News sentiment'],['92%','News coverage, 56 events'],['Moderate','Model disagreement']],sum:'Amber: be cautious, elevated estimated risk. London prices on Yahoo arrive one trading session late, so the report says so openly. Signal thresholds were set on US stocks, so treat the colour as indicative.'},
+ {t:'RELIANCE.NS',n:'Reliance · India',p:2.59,s:'grey',c:'INR',chk:'jump',when:'Live engine run 2 Dec 2026 · prices to 1 Dec 2026',facts:[['1.66%','Forecast daily volatility'],['3.73%','Expected shortfall 95%'],['4.34%','VaR 99%'],['5.76%','Expected shortfall 99%'],['Negative','News sentiment'],['100%','News coverage, 20 events'],['Low','Model disagreement']],sum:'Grey: the engine found a daily move of 10% or more in the last 30 days and asks for the market data to be checked, so it gives no colour. This is the safety check working as designed.'}
+];
+const SYM={USD:'$',GBP:'£',INR:'₹'};
+const LV={green:['🟢 Lower risk','Expected daily price swings are on the lower side. Losses are still possible.'],amber:['🟡 Medium risk','Expected daily price swings are moderate. Be careful.'],red:['🔴 High risk','Expected daily price swings are large. Bigger losses can happen quickly.'],grey:['⚪ Could not check','We could not check this stock reliably today. Please do not treat it as safe.']};
+const CHK={pass:'✅ Self-check: passed (fresh prices, calculation OK).',delayed:'⚠️ Self-check: passed, but prices are one trading day old.',jump:'⚠️ Self-check: we saw a very big price jump in the last 30 days, so we did not give a colour.'};
+let cur=0,amt=1000;
+const $=id=>document.getElementById(id);
+const loss=(a,p)=>Math.round(a*(1-Math.exp(-p/100))*100)/100;
+const sym=()=>SYM[STOCKS[cur].c]||'$';
+const fmt=(v,y)=>(y||sym())+v.toLocaleString('en-US',{minimumFractionDigits:v<10000?2:0,maximumFractionDigits:2});
+const fmt0=v=>sym()+v.toLocaleString('en-US');
+
+const tabs=$('tabs');
+tabs.innerHTML=STOCKS.map((s,i)=>`<button class="tab" role="tab" id="tab-${s.t}" aria-selected="${i===0}"><i class="dot" style="color:${COL[s.s]};width:16px;height:16px;margin:0;box-shadow:none"></i><span><b>${s.t}</b><small>${s.n}</small></span><span class="v" data-i="${i}"></span></button>`).join('');
+tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;cur=[...tabs.children].indexOf(b);render()});
+tabs.addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp'&&e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;e.preventDefault();cur=(cur+(e.key==='ArrowDown'||e.key==='ArrowRight'?1:STOCKS.length-1))%STOCKS.length;render();tabs.children[cur].focus()});
+
+const drawPresets=()=>{$('presets').innerHTML=[500,1000,5000,10000].map(v=>`<button type="button" data-v="${v}">${fmt0(v)}</button>`).join('')};
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;amt=+b.dataset.v;$('amount').value=amt;render()});
+$('amount').addEventListener('input',e=>{amt=+e.target.value;render()});
+
+let shown=0,raf=0;
+function count(to){cancelAnimationFrame(raf);const from=shown,t0=performance.now(),d=matchMedia('(prefers-reduced-motion:reduce)').matches?0:700;
+ const tick=t=>{const k=d?Math.min(1,(t-t0)/d):1,e=1-(1-k)**3;shown=from+(to-from)*e;$('loss').textContent=fmt(Math.round(shown*100)/100);if(k<1)raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
+
+function render(){
+ const s=STOCKS[cur];
+ [...tabs.children].forEach((b,i)=>{b.setAttribute('aria-selected',i===cur);b.tabIndex=i===cur?0:-1});
+ tabs.querySelectorAll('.v').forEach(v=>{const x=STOCKS[+v.dataset.i];v.textContent=x.s==='grey'?'—':fmt(loss(amt,x.p),SYM[x.c])});
+ drawPresets();
+ $('amtOut').textContent=fmt0(amt);
+ $('subj').textContent=`Your Stock Risk Report: ${s.n} (${s.t})`;
+ const grey=s.s==='grey';
+ const lv=LV[s.s];
+ $('plain').style.borderColor=COL[s.s];
+ $('plain').innerHTML=`<div class="lbl">In simple words</div><div class="lvl"></div><p class="m1"></p><p class="m2"></p>${s.chk?'<p class="m3"></p>':''}<p class="small">This is a risk check, not a buy or sell tip. You make the decision.</p>`;
+ $('plain').querySelector('.lvl').textContent=lv[0];
+ $('plain').querySelector('.m1').textContent=lv[1];
+ $('plain').querySelector('.m2').textContent=grey?'💰 No reliable money estimate today.':`💰 If you invest ${fmt0(amt)}, on a bad day you could lose about ${fmt(Math.round(loss(amt,s.p)))} or more. On most days (19 out of 20) the loss should be smaller.`;
+ if(s.chk)$('plain').querySelector('.m3').textContent=CHK[s.chk];
+ if(grey){cancelAnimationFrame(raf);shown=0;$('loss').textContent='—'}else count(loss(amt,s.p));
+ $('pct').textContent=grey?`VaR 95% ${s.p.toFixed(2)}% computed, but no signal given`:`VaR 95% ${s.p.toFixed(2)}% on ${fmt0(amt)} · ${s.s[0].toUpperCase()+s.s.slice(1)} signal`;
+ $('needle').style.left=Math.min(100,s.p/5.5*100)+'%';
+ $('needle').style.opacity=grey?'.25':'1';
+ const on={red:'lr',amber:'la',green:'lg'};
+ for(const k of ['lr','la','lg'])$(k).style.cssText='';
+ const el=$(on[s.s]);if(el)el.style.cssText=`background:${COL[s.s]};box-shadow:0 0 14px ${COL[s.s]}`;
+ $('facts').innerHTML=s.facts.map(f=>`<div class="fact"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
+ $('summary').textContent=s.sum;
+ $('when').textContent='From Stock Risk Alert AI Agent · '+s.when;
+}
+render();
+
+const SYMS=[
+['Reliance Industries','RELIANCE','India (NSE)'],['Tata Consultancy Services','TCS','India (NSE)'],['Infosys','INFY','India (NSE)'],['HDFC Bank','HDFCBANK','India (NSE)'],['ICICI Bank','ICICIBANK','India (NSE)'],['State Bank of India','SBIN','India (NSE)'],['ITC','ITC','India (NSE)'],['Bharti Airtel','BHARTIARTL','India (NSE)'],
+['Apple','AAPL','United States'],['Microsoft','MSFT','United States'],['Nvidia','NVDA','United States'],['Tesla','TSLA','United States'],['Amazon','AMZN','United States'],['Netflix','NFLX','United States'],['Alphabet (Google)','GOOGL','United States'],['Meta','META','United States'],
+['HSBC','HSBA','United Kingdom'],['BP','BP','United Kingdom'],['Shell','SHEL','United Kingdom'],['AstraZeneca','AZN','United Kingdom'],
+['SAP','SAP','Germany'],['Siemens','SIE','Germany'],['BMW','BMW','Germany'],
+['LVMH','MC','France'],["L'Oréal",'OR','France'],['Airbus','AIR','France'],
+['ASML','ASML','Netherlands'],
+['Toyota Motor','7203','Japan'],['Sony','6758','Japan'],['Nintendo','7974','Japan'],
+['Tencent','0700','Hong Kong'],['Alibaba','9988','Hong Kong'],['AIA Group','1299','Hong Kong'],
+['Shopify','SHOP','Canada'],['Royal Bank of Canada','RY','Canada'],
+['BHP','BHP','Australia'],['Commonwealth Bank','CBA','Australia'],
+['Petrobras','PETR4','Brazil'],['Vale','VALE3','Brazil']];
+const symgrid=$('symgrid');
+const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const drawSyms=q=>{q=(q||'').trim().toLowerCase();const list=SYMS.filter(x=>!q||x.join(' ').toLowerCase().includes(q));symgrid.innerHTML=list.map(x=>`<div class="sym"><b>${esc(x[0])}</b><code>${esc(x[1])}</code><span>Market: ${esc(x[2])}</span></div>`).join('');$('symnone').hidden=list.length>0||!q};
+$('symq').addEventListener('input',e=>drawSyms(e.target.value));drawSyms('');
+
+const icon=(d)=>`<svg viewBox="0 0 56 56" aria-hidden="true">${d}</svg>`;
+const STEPS=[
+ ['Choose a stock',`Open the form, type the stock symbol, choose the market and add your email.`,icon('<rect x="8" y="10" width="40" height="36" rx="6" fill="var(--panel)"/><rect x="14" y="18" width="28" height="6" rx="3" fill="var(--ink)"/><rect x="14" y="30" width="18" height="6" rx="3" fill="var(--red)"/>')],
+ ['Measure volatility',`The agent fits a GARCH model to daily prices to forecast how much the stock may move tomorrow.`,icon('<rect x="6" y="8" width="44" height="40" rx="6" fill="var(--panel)"/><path d="M10 36 L18 28 L24 32 L32 16 L38 24 L46 12" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>')],
+ ['Read the news',`An AI model scores recent financial headlines so the report notes positive, neutral or negative coverage.`,icon('<rect x="8" y="8" width="34" height="40" rx="5" fill="var(--panel)"/><rect x="14" y="16" width="22" height="4" rx="2" fill="var(--ink)"/><rect x="14" y="25" width="16" height="3" rx="1.5" fill="var(--mute)"/><rect x="14" y="32" width="20" height="3" rx="1.5" fill="var(--mute)"/><circle cx="42" cy="40" r="9" fill="var(--amber)"/>')],
+ ['Get your report',`You receive an email with the signal, the loss threshold for an illustrative amount and what it means.`,icon('<rect x="6" y="12" width="44" height="32" rx="5" fill="var(--panel)"/><path d="M8 15 L28 31 L48 15" fill="none" stroke="var(--ink)" stroke-width="3"/><circle cx="44" cy="40" r="8" fill="var(--green)"/>')]
+];
+$('steps').innerHTML=STEPS.map(s=>`<div class="step">${s[2]}<h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('');
+
+const METHOD=[
+ ['Market data','Five years of adjusted daily closes, turned into log returns. At least 250 clean trading days are required, and each run is checked against the exchange calendar so stale data is blocked.'],
+ ['Volatility model','GARCH(1,1) with Student-t errors forecasts next-day volatility. Fat tails capture the sharp moves normal models miss; the model must converge or the report stops.'],
+ ['Tail risk','Value at Risk and expected shortfall at 95% and 99%. Each run checks that VaR 99 sits above VaR 95 and shortfall above VaR.'],
+ ['Model monitoring','A Normal GARCH benchmark runs alongside. If the two disagree by 15% or more, the signal turns grey instead of green or amber.'],
+ ['Market shocks','Any daily move of 10% or more in the last 30 trading days is flagged for review.'],
+ ['News intelligence','Past 7 days of headlines, cleaned and de-duplicated with MiniLM embeddings, scored by FinBERT. Low-confidence scores are excluded and newer stories weigh more, with a 2-day half-life.'],
+ ['Signal rules','VaR 95% up to 2.42% is green, 4.26% or more is red, amber in between. Grey whenever checks fail or data is stale.'],
+ ['Risk change alerts','Each day\u2019s assessment is saved, so the agent can flag when a stock moves between green, amber and red.']
+];
+const TICK=[['AAPL','Apple'],['MSFT','Microsoft'],['NVDA','NVIDIA'],['TSLA','Tesla'],['AMZN','Amazon'],['GOOGL','Alphabet'],['META','Meta'],['JPM','JPMorgan Chase'],['BAC','Bank of America'],['GS','Goldman Sachs'],['JNJ','Johnson &amp; Johnson'],['PFE','Pfizer'],['UNH','UnitedHealth'],['XOM','ExxonMobil'],['CVX','Chevron'],['WMT','Walmart'],['COST','Costco'],['KO','Coca-Cola'],['PG','Procter &amp; Gamble'],['BA','Boeing']];
+$('tick').innerHTML=TICK.map(x=>`<div class="tk"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+const NEXT=[['India','NSE · BSE'],['United Kingdom','London Stock Exchange'],['Europe','Frankfurt · Euronext'],['Japan','Tokyo Stock Exchange'],['Hong Kong','HKEX'],['Canada','Toronto Stock Exchange'],['Australia','ASX'],['Brazil','B3 São Paulo']];
+$('next').innerHTML=NEXT.map(x=>`<div class="tk soon"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+$('method').innerHTML=METHOD.map(m=>`<div class="mrow"><b>${m[0]}</b><span>${m[1]}</span></div>`).join('');
+
+/* globe */
+const box=$('globe'),cv=$('gc'),cx2=cv.getContext('2d');
+const HUBS=[['New York',40.7,-74,'green'],['London',51.5,-.1,'amber'],['Frankfurt',50.1,8.7,'green'],['Tokyo',35.7,139.7,'amber'],['Hong Kong',22.3,114.2,'red'],['Sydney',-33.9,151.2,'green'],['Toronto',43.7,-79.4,'green'],['Mumbai NSE',19.06,72.86,'amber'],['São Paulo',-23.5,-46.6,'amber']];
+const rad=Math.PI/180,vec=(la,lo)=>[Math.cos(la*rad)*Math.sin(lo*rad),Math.sin(la*rad),Math.cos(la*rad)*Math.cos(lo*rad)];
+const N=1600,PTS=[],GA=Math.PI*(3-Math.sqrt(5));
+for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),th=i*GA;PTS.push([Math.cos(th)*r,y,Math.sin(th)*r])}
+const H=HUBS.map(h=>({n:h[0],v:vec(h[1],h[2]),c:COL[h[3]]}));
+const ny=H[0].v;
+function slerp(a,b,t,lift){const d=Math.acos(Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2])));const s=Math.sin(d)||1;const k1=Math.sin((1-t)*d)/s,k2=Math.sin(t*d)/s;const h=1+lift*Math.sin(Math.PI*t);return[(a[0]*k1+b[0]*k2)*h,(a[1]*k1+b[1]*k2)*h,(a[2]*k1+b[2]*k2)*h]}
+const ARCS=H.slice(1).map(h=>{const p=[];for(let i=0;i<=40;i++)p.push(slerp(ny,h.v,i/40,.18));return{p,c:h.c}});
+const labels=H.slice(0,4).map(h=>{const d=document.createElement('span');d.className='hub';d.textContent=h.n;box.appendChild(d);return d});
+let W=0,Hh=0,dpr=1;
+const size=()=>{dpr=Math.min(2,window.devicePixelRatio||1);W=box.clientWidth;Hh=box.clientHeight;cv.width=W*dpr;cv.height=Hh*dpr;cx2.setTransform(dpr,0,0,dpr,0,0)};
+const gro=new ResizeObserver(()=>{size();frame(last)});gro.observe(box);
+const tilt=-.38,ct=Math.cos(tilt),st=Math.sin(tilt);
+let rot=1.25,last=0;
+function proj(v,ca,sa,R,cx,cy){const x=v[0]*ca+v[2]*sa,z=-v[0]*sa+v[2]*ca,y=v[1]*ct-z*st,z2=v[1]*st+z*ct;return[cx+x*R,cy-y*R,z2]}
+function frame(t){
+ if(!W)return;
+ const R=Math.min(W,Hh)*.36,cx=W/2,cy=Hh*.47,ca=Math.cos(rot),sa=Math.sin(rot);
+ cx2.clearRect(0,0,W,Hh);
+ // platform
+ for(let k=0;k<4;k++){cx2.beginPath();cx2.ellipse(cx,cy+R*1.18,R*(1.25-k*.16),R*(.26-k*.035),0,0,7);cx2.strokeStyle=`rgba(34,211,238,${.18+k*.12})`;cx2.lineWidth=k==3?2.5:1.2;cx2.stroke()}
+ const halo=cx2.createRadialGradient(cx,cy,R*.9,cx,cy,R*1.45);halo.addColorStop(0,'rgba(34,211,238,.28)');halo.addColorStop(1,'rgba(34,211,238,0)');cx2.fillStyle=halo;cx2.beginPath();cx2.arc(cx,cy,R*1.45,0,7);cx2.fill();
+ const g=cx2.createRadialGradient(cx-R*.35,cy-R*.4,R*.1,cx,cy,R*1.05);g.addColorStop(0,'#0f3a5c');g.addColorStop(.7,'#061a33');g.addColorStop(1,'#030814');
+ cx2.beginPath();cx2.arc(cx,cy,R,0,7);cx2.fillStyle=g;cx2.fill();
+ cx2.strokeStyle='rgba(34,211,238,.6)';cx2.lineWidth=1.5;cx2.stroke();
+ for(const p of PTS){const[x,y,z]=proj(p,ca,sa,R,cx,cy);if(z<-.05)continue;cx2.fillStyle=`rgba(103,232,249,${.1+z*.7})`;cx2.fillRect(x-.9,y-.9,1.9,1.9)}
+ const ph=(t/2600)%1;
+ // orbital rings
+ [[1.32,.32,.25,1],[1.5,.22,-.35,-1.4],[1.18,.42,.9,.8]].forEach((o,i)=>{const a=o[2];cx2.save();cx2.translate(cx,cy);cx2.rotate(a);cx2.beginPath();cx2.ellipse(0,0,R*o[0],R*o[1],0,0,7);cx2.strokeStyle='rgba(34,211,238,.45)';cx2.lineWidth=1.3;cx2.stroke();
+  const u=t/1000*o[3]*.35+i*2;cx2.fillStyle='#a5f3fc';cx2.shadowColor='#22d3ee';cx2.shadowBlur=10;cx2.beginPath();cx2.arc(Math.cos(u)*R*o[0],Math.sin(u)*R*o[1],3.2,0,7);cx2.fill();cx2.restore()});
+ ARCS.forEach((a,i)=>{const pts=a.p.map(v=>proj(v,ca,sa,R,cx,cy));cx2.lineWidth=1.6;for(let k=1;k<pts.length;k++){if(pts[k][2]<0||pts[k-1][2]<0)continue;cx2.strokeStyle='rgba(103,232,249,.55)';cx2.beginPath();cx2.moveTo(pts[k-1][0],pts[k-1][1]);cx2.lineTo(pts[k][0],pts[k][1]);cx2.stroke()}
+  const q=pts[Math.floor(((ph+i*.13)%1)*(pts.length-1))];if(q[2]>0){cx2.fillStyle=a.c;cx2.beginPath();cx2.arc(q[0],q[1],3,0,7);cx2.fill()}});
+ H.forEach((h,i)=>{const[x,y,z]=proj(h.v,ca,sa,R,cx,cy);const vis=z>0.05;
+  if(vis){const pr=(ph+i*.21)%1;cx2.strokeStyle=h.c;cx2.globalAlpha=1-pr;cx2.lineWidth=2;cx2.beginPath();cx2.arc(x,y,4+pr*14,0,7);cx2.stroke();cx2.globalAlpha=1;cx2.fillStyle=h.c;cx2.beginPath();cx2.arc(x,y,5,0,7);cx2.fill()}
+  if(labels[i]){labels[i].style.left=x+'px';labels[i].style.top=y+'px';labels[i].style.opacity=vis&&z>.25?1:0}});
+}
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+function loop(t){const dt=last?Math.min(50,t-last):16;last=t;if(!still.matches)rot+=dt*.00012;frame(t);requestAnimationFrame(loop)}
+size();requestAnimationFrame(loop);
+for(const e of document.querySelectorAll('.cnt')){const to=+e.dataset.to,pre=e.dataset.p||'',suf=e.dataset.s||'',t0=performance.now(),d=still.matches?0:1600;
+ const step=t=>{const k=d?Math.min(1,(t-t0)/d):1;e.textContent=pre+(to*(1-(1-k)**3)).toFixed(2)+suf;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+
+if(window.THREE){
+ const R3=[['AAPL','green',2.23],['MSFT','amber',2.85],['NFLX','amber',3.19],['AMZN','amber',4.02],['HSBA.L','amber',2.65],['RELIANCE.NS','grey',2.59],['7203.T','grey',2.65]];
+ const box=document.querySelector('.r3wrap'),cv=$('r3'),tagBox=$('r3tags');
+ const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+ renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+ const scene=new THREE.Scene();
+ const cam=new THREE.PerspectiveCamera(38,1,.1,100);
+ scene.add(new THREE.AmbientLight(0x8fb7ff,.55));
+ const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(4,8,6);scene.add(dl);
+ const pl=new THREE.PointLight(0x22d3ee,.8,30);pl.position.set(-6,4,-4);scene.add(pl);
+ const grp=new THREE.Group();scene.add(grp);
+ const K=1.1,gap=1.55,n=R3.length,x0=-(n-1)*gap/2;
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(n*gap+2,5),new THREE.MeshStandardMaterial({color:0x0a1630,roughness:.9}));
+ floor.rotation.x=-Math.PI/2;grp.add(floor);
+ const grid=new THREE.GridHelper(n*gap+2,n*2+2,0x1c3360,0x12244a);grid.position.y=.002;grp.add(grid);
+ const plane=(v,c)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(n*gap+1.2,2.4),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.13,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=v*K;grp.add(m);const e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:c,transparent:true,opacity:.6}));e.rotation.x=-Math.PI/2;e.position.y=v*K;grp.add(e)};
+ plane(2.419,0x16c784);plane(4.262,0xea3943);
+ const hex={green:0x22c55e,amber:0xf5b324,red:0xff3b30,grey:0x8a97ab};
+ const bars=R3.map((r,i)=>{const h=r[2]*K;const mat=new THREE.MeshStandardMaterial({color:hex[r[1]],emissive:hex[r[1]],emissiveIntensity:.25,metalness:.2,roughness:.35,transparent:r[1]==='grey',opacity:r[1]==='grey'?.55:1});const b=new THREE.Mesh(new THREE.BoxGeometry(.9,1,.9),mat);b.position.set(x0+i*gap,0,0);b.userData={h,r};grp.add(b);
+  const t=document.createElement('div');t.className='r3tag';const nm=document.createElement('span');nm.textContent=r[0];const sm=document.createElement('small');sm.textContent=r[1]==='grey'?'no colour':r[2].toFixed(2)+'%';t.append(nm,sm);tagBox.appendChild(t);b.userData.tag=t;return b});
+ let W=0,H=0;const size=()=>{W=box.clientWidth;H=box.clientHeight;renderer.setSize(W,H,false);cam.aspect=W/H;const d=W<520?15:12;cam.position.set(0,d*.55,d);cam.lookAt(0,1.9,0);cam.updateProjectionMatrix()};
+ const ro3=new ResizeObserver(size);ro3.observe(box);size();
+ const still3=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ let rot=-.35,drag=null,grow=still3?1:0;
+ box.addEventListener('pointerdown',e=>{drag=e.clientX;box.setPointerCapture(e.pointerId);box.style.cursor='grabbing'});
+ box.addEventListener('pointermove',e=>{if(drag===null)return;rot+=(e.clientX-drag)*.008;drag=e.clientX});
+ const end=()=>{drag=null;box.style.cursor='grab'};box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
+ const v=new THREE.Vector3();
+ const loop3=()=>{if(grow<1)grow=Math.min(1,grow+.02);if(drag===null&&!still3)rot+=.0025;grp.rotation.y=Math.sin(rot)*.6;
+  const e=1-(1-grow)**3;bars.forEach(b=>{const h=Math.max(.01,b.userData.h*e);b.scale.y=h;b.position.y=h/2;v.set(b.position.x,h+.25,0).applyMatrix4(grp.matrixWorld).project(cam);b.userData.tag.style.left=((v.x+1)/2*W)+'px';b.userData.tag.style.top=((1-v.y)/2*H)+'px'});
+  renderer.render(scene,cam);requestAnimationFrame(loop3)};
+ requestAnimationFrame(loop3);
+}
+}
+</script>
+</body>
+</html>
