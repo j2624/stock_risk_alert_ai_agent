@@ -8,6 +8,61 @@ Stock Risk Alert AI Agent
 PRIVATE TEST REPORT
 </p>
 
+<div style="font-family:Arial,sans-serif;max-width:650px;margin:0 auto 16px;border:2px solid {{ ({GREEN:'#15803d',AMBER:'#b45309',RED:'#dc2626'})[$json.financial_signal?.risk_level] || '#64748b' }};border-radius:14px;padding:18px;background:#ffffff;color:#10243d;">
+<div style="font-size:15px;font-weight:bold;color:#64748b;">IN SIMPLE WORDS</div>
+<div style="font-size:22px;font-weight:bold;margin-top:6px;">
+{{ ({GREEN:'🟢 CALM CONDITIONS',AMBER:'🟡 CAUTION: UNSETTLED',RED:'🔴 STORMY CONDITIONS'})[$json.financial_signal?.risk_level] || '⚪ CAN\'T ASSESS' }}
+</div>
+<p style="font-size:16px;margin:8px 0;">
+{{ ({GREEN:'Price swings are lower than usual right now. Losses are still possible.',AMBER:'Swings are moderate. Watch closely before deciding.',RED:'Big swings are likely. Higher chance of a sharp fall.'})[$json.financial_signal?.risk_level] || 'Data or checks failed, so there is no reliable reading today. Please do not treat it as safe.' }}
+</p>
+<p style="font-size:16px;margin:8px 0;">
+💰 {{ (() => {
+  const c = $json.quantitative_risk?.currency || 'USD';
+  const sym = ({USD:'$',INR:'₹',GBP:'£',EUR:'€',JPY:'¥',HKD:'HK$',CAD:'C$',AUD:'A$',BRL:'R$'})[c] || '';
+  const amt = ({INR:10000,JPY:100000})[c] || 1000;
+  const v = $json.quantitative_risk?.VaR_95_percent;
+  const ok = ['GREEN','AMBER','RED'].includes($json.financial_signal?.risk_level) && Number.isFinite(v);
+  if (!ok) return 'No reliable money estimate today.';
+  const loss = amt * (1 - Math.exp(-v / 100));
+  return 'If you invest ' + sym + amt.toLocaleString('en-US') + ', on a bad day you could lose about ' + sym + loss.toFixed(0) + ' or more. On most days (19 out of 20) the loss should be smaller.';
+})() }}
+</p>
+<p style="font-size:16px;margin:8px 0;">
+📈 {{ (() => {
+  const t = $json.quantitative_risk?.price_trend;
+  if (!t || t.percent_from_average == null) return 'Price vs 200-day average: not available.';
+  const g = t.percent_from_average;
+  const word = ({'Above 200-day average':'Above','Below 200-day average':'Below','Near 200-day average':'Near'})[t.trend_status] || t.trend_status;
+  return 'Price vs 200-day average: ' + word + ' (' + (g > 0 ? '+' : '') + g.toFixed(1) + '%). This is a fact about recent prices, not a forecast.';
+})() }}
+</p>
+<p style="font-size:16px;margin:8px 0;">
+📰 {{ (() => {
+  const n = $json.news_intelligence || {};
+  const m = ({'Positive News Sentiment':'Positive','Negative News Sentiment':'Negative','Neutral or Mixed News Sentiment':'Neutral or mixed'})[n.sentiment_status];
+  if (n.news_available === false || !m) return 'News mood (last 7 days): not enough news to judge.';
+  return 'News mood (last 7 days): ' + m + '.';
+})() }}
+</p>
+<p style="font-size:16px;margin:8px 0;">
+{{ (() => {
+  const lvl = $json.financial_signal?.risk_level;
+  const w = ($json.safety_assessment?.warnings || []).join(' ');
+  const fresh = $json.safety_assessment?.data_freshness?.data_status;
+  if (!['GREEN','AMBER','RED'].includes(lvl)) {
+    if (w.includes('Extreme returns')) return '⚠️ Self-check: we saw a very big price jump in the last 30 days, so we did not give a colour. Please double-check before relying on this.';
+    if (w.includes('High model disagreement')) return '⚠️ Self-check: our two risk models disagreed, so we did not give a colour.';
+    return '⚠️ Self-check: something did not look right, so we did not give a colour.';
+  }
+  if (fresh === 'DELAYED ONE SESSION') return '⚠️ Self-check: passed, but prices are one trading day old.';
+  return '✅ Self-check: passed (fresh prices, calculation OK).';
+})() }}
+</p>
+<p style="font-size:14px;margin:8px 0 0;color:#475569;">This shows risk conditions, not a buy or sell signal. The decision is yours. Full details below.</p>
+</div>
+
+
 <h2 style="text-align:center;">
 {{ $json.company }} ({{ $json.ticker }})
 </h2>
@@ -185,13 +240,15 @@ New change alert:
 
 <h3>UNDERSTANDING YOUR SIGNAL</h3>
 
-<p>🟢 GREEN — Lower estimated risk</p>
+<p>🟢 GREEN — Calm conditions: price swings lower than usual</p>
 
-<p>🟡 AMBER — Be cautious</p>
+<p>🟡 AMBER — Caution: unsettled, moderate swings</p>
 
-<p>🔴 RED — High estimated risk</p>
+<p>🔴 RED — Stormy conditions: big swings likely</p>
 
-<p>⚪ GREY — Unable to assess reliably</p>
+<p>⚪ GREY — Can't assess: data or checks failed</p>
+
+<p style="font-size:13px;color:#475569;">This shows risk conditions, not a buy or sell signal. The decision is yours.</p>
 
 </div>
 
