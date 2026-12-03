@@ -125,6 +125,23 @@ input[type=range]{width:100%;height:44px;accent-color:var(--cyan);cursor:pointer
 .tk span{font-size:14px;color:var(--mute)}
 .tk.soon{border-style:dashed;background:transparent}
 .tk.soon b{color:var(--ink)}
+.bt-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:24px}
+.bt-stat{border:1px solid var(--line);background:var(--soft);border-radius:14px;padding:18px}
+.bt-stat b{display:block;font:700 30px 'Inter Tight',sans-serif;color:var(--cyan)}
+.bt-stat small{display:block;color:var(--mute);font-size:14px;margin-top:4px}
+.bt-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px}
+.bt-bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;margin:10px 0}
+.bt-bar .track{height:22px;border-radius:6px;background:var(--panel);overflow:hidden}
+.bt-bar .fill{height:100%;border-radius:6px;width:0;transition:width 1.2s ease}
+.bt-bar b{font-variant-numeric:tabular-nums;text-align:right}
+.bt-table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.bt-table th,.bt-table td{padding:7px 8px;border-top:1px solid var(--line);text-align:right}
+.bt-table th:first-child,.bt-table td:first-child{text-align:left}
+.bt-table th{color:var(--mute);font-weight:600;border-top:0}
+.zone{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;color:#04121f}
+.bt-scroll{max-height:420px;overflow:auto}
+.bt-note{color:var(--mute);font-size:15px;margin-top:20px;max-width:60em}
+@media(max-width:900px){.bt-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.bt-grid{grid-template-columns:minmax(0,1fr)}}
 .research{background:linear-gradient(180deg,var(--bg),var(--panel))}
 .rgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px}
 .card{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:22px;display:grid;gap:14px;align-content:start}
@@ -153,7 +170,7 @@ footer a{color:#eef1f3}
 <nav>
   <div class="wrap">
     <a class="logo" href="#top"><span class="lights" aria-hidden="true"><i style="background:var(--red)"></i><i style="background:var(--amber)"></i><i style="background:var(--green)"></i></span>Stock Risk Alert</a>
-    <div class="links"><a href="#signals">Signals</a><a href="#reports">Sample reports</a><a href="#how">How it works</a><a href="#risk3d">3D risk</a><a href="#symbols">Find symbol</a><a href="#stocks">Markets</a><a href="#research">Research</a></div>
+    <div class="links"><a href="#signals">Signals</a><a href="#reports">Sample reports</a><a href="#how">How it works</a><a href="#risk3d">3D risk</a><a href="#symbols">Find symbol</a><a href="#stocks">Markets</a><a href="#backtest">Tested</a><a href="#research">Research</a></div>
     <a class="btn form-link" href="https://jyothi26prabhu.app.n8n.cloud/form/00304afa-b46a-4d10-b93b-63e95b3af463">Try it free</a>
   </div>
 </nav>
@@ -273,6 +290,33 @@ footer a{color:#eef1f3}
   </div>
 </section>
 
+<section class="band" id="backtest" style="padding-top:0">
+  <div class="wrap">
+    <div class="head"><h2>Tested on 3 years of real data</h2><p>We replayed the engine day by day on 20 stocks across 6 markets, using only the data available each day, and compared every forecast with what really happened next.</p></div>
+    <div class="bt-stats">
+      <div class="bt-stat"><b>15,000</b><small>stock-days tested · the last 3 years, to Dec 2026</small></div>
+      <div class="bt-stat"><b>5.7%</b><small>days a loss beat our 95% estimate (target 5%)</small></div>
+      <div class="bt-stat"><b>1.3%</b><small>days a loss beat our 99% estimate (target 1%)</small></div>
+      <div class="bt-stat"><b>0 / 20</b><small>stocks in the Basel red zone · 13 green, 7 yellow</small></div>
+    </div>
+    <div class="bt-grid">
+      <div class="card">
+        <h3>Do the colours mean something?</h3>
+        <p style="color:var(--mute);font-size:15px">Share of days with a loss of more than 3%, by the signal given the day before.</p>
+        <div class="bt-bar"><span>🟢 Calm</span><div class="track"><div class="fill" data-w="2.36" style="background:var(--green)"></div></div><b>2.4%</b></div>
+        <div class="bt-bar"><span>🟡 Unsettled</span><div class="track"><div class="fill" data-w="5.27" style="background:var(--amber)"></div></div><b>5.3%</b></div>
+        <div class="bt-bar"><span>🔴 Stormy</span><div class="track"><div class="fill" data-w="14.43" style="background:var(--red)"></div></div><b>14.4%</b></div>
+        <p style="font-size:15px">Big losses were about <b>6× more common</b> on Stormy days than on Calm days. Average daily move: 1.0% Calm, 1.5% Unsettled, 2.5% Stormy.</p>
+      </div>
+      <div class="card">
+        <h3>Results by stock</h3>
+        <div class="bt-scroll"><table class="bt-table"><thead><tr><th>Stock</th><th>Beyond VaR 95%</th><th>Beyond VaR 99%</th><th>Basel zone</th></tr></thead><tbody><tr><td>AAPL</td><td>5.07%</td><td>1.47%</td><td><span class="zone" style="background:var(--green)">Green</span></td></tr><tr><td>MSFT</td><td>6.27%</td><td>1.07%</td><td><span class="zone" style="background:var(--green)">Green</span></td></tr><tr><td>AMZN</td><td>5.87%</td><td>0.80%</td><td><span class="zone" style="background:var(--green)">Green</span></td></tr><tr><td>GOOGL</td><td>4.93%</td><td>1.20%</td><td><span class="zone" style="background:var(--green)">Green</span></td></tr><tr><td>META</td><td>5.33%</td><td>0.93%</td><td><span class="zone" style="background:var(--green)">Green</span></td></tr><tr><td>NVDA</td><td>5.73%</td><td>0.67%</td><td><span class="zone" style="background:var(--green)">Green</span></td></tr><tr><td>JPM</td><td>5.87%</td><td>1.87%</td><td><span class="zone" style="background:var(--amber)">Yellow</span></td></tr><tr><td>JNJ</td><td>5.73%</td><td>0.80%</td><td><span class="zone" style="background:var(--green)">Green</span></td></tr><tr><td>XOM</td><td>5.60%</td><td>2.00%</td><td><span class="zone" style="background:var(--amber)">Yellow</span></td></tr><tr><td>NFLX</td><td>5.87%</td><td>1.33%</td><td><span class="zone" style="background:var(--amber)">Yellow</span></td></tr><tr><td>HSBA.L</td><td>5.73%</td><td>2.13%</td><td><span class="zone" style="background:var(--amber)">Yellow</span></td></tr><tr><td>BP.L</td><td>7.33%</td><td>2.53%</td><td><span class="zone" style="background:var(--amber)">Yellow</span></td></tr><tr><td>ULVR.L</td><td>6.00%</td><td>1.20%</td><td><span class="zone" style="background:var(--green)">Green</span></td></tr><tr><td>RELIANCE.NS</td><td>4.67%</td><td>0.93%</td><td><span class="zone" style="background:var(--green)">Green</span></td></tr><tr><td>TCS.NS</td><td>5.47%</td><td>1.47%</td><td><span class="zone" style="background:var(--amber)">Yellow</span></td></tr><tr><td>HDFCBANK.NS</td><td>5.33%</td><td>1.20%</td><td><span class="zone" style="background:var(--green)">Green</span></td></tr><tr><td>INFY.NS</td><td>6.40%</td><td>1.33%</td><td><span class="zone" style="background:var(--amber)">Yellow</span></td></tr><tr><td>SAP.DE</td><td>7.33%</td><td>1.33%</td><td><span class="zone" style="background:var(--green)">Green</span></td></tr><tr><td>7203.T</td><td>6.67%</td><td>1.47%</td><td><span class="zone" style="background:var(--green)">Green</span></td></tr><tr><td>0700.HK</td><td>2.67%</td><td>0.93%</td><td><span class="zone" style="background:var(--green)">Green</span></td></tr></tbody></table></div>
+      </div>
+    </div>
+    <p class="bt-note">Honest reading: the estimates run slightly low, so real losses can be bigger than shown, most often for banks and oil companies on extreme days. We are testing an improved model next. Method: GARCH(1,1) Student-t on 1,000-day rolling windows, refitted every 20 days; Kupiec, Christoffersen and Basel traffic-light tests. Past results do not guarantee future accuracy.</p>
+  </div>
+</section>
+
 <section class="research band" id="research">
   <div class="wrap">
     <div class="head"><h2>Research and validation</h2><p>The agent is built on standard financial risk methods and is being tested openly before any commercial launch.</p></div>
@@ -288,7 +332,8 @@ footer a{color:#eef1f3}
             <li><i class="dot" style="color:var(--green);background:var(--green)"></i><span>Engine built in Python (GARCH, FinBERT) and served as a secured API</span></li>
             <li><i class="dot" style="color:var(--green);background:var(--green)"></i><span>Live as a form-to-email agent for stocks in 12 markets</span></li>
             <li><i class="dot" style="color:var(--amber);background:var(--amber)"></i><span>Private testing now, collecting tester feedback; US, London and India passing live tests</span></li>
-            <li><i class="dot" style="color:var(--grey);background:var(--grey)"></i><span>Signal thresholds and commercial validation still to come</span></li>
+            <li><i class="dot" style="color:var(--green);background:var(--green)"></i><span>Backtested on 20 stocks in 6 markets over 3 years: no stock in the Basel red zone</span></li>
+            <li><i class="dot" style="color:var(--grey);background:var(--grey)"></i><span>Improved model and independent review still to come</span></li>
           </ul>
         </div>
         <div class="card">
@@ -516,6 +561,10 @@ if(window.THREE){
  requestAnimationFrame(loop3);
 }
 }
+</script>
+<script>
+(()=>{const f=[...document.querySelectorAll('.bt-bar .fill')];const go=()=>f.forEach(e=>e.style.width=(+e.dataset.w/14.43*100)+'%');
+if(!('IntersectionObserver' in window)){go();return}const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){go();io.disconnect()}},{threshold:.3});io.observe(document.getElementById('backtest'))})();
 </script>
 </body>
 </html>

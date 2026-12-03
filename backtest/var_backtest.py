@@ -87,16 +87,31 @@ def synthetic_returns(seed, n=WINDOW + TEST_DAYS + 50):
     return pd.Series(out, index=idx)
 
 
-def var_es(mu, sigma, nu, level):
+VARIANTS = {
+    # name: (o, dist, buffer)
+    "GARCH-t (live engine)": (0, "t", 1.00),
+    "GJR-GARCH-t": (1, "t", 1.00),
+    "GJR-GARCH skew-t": (1, "skewt", 1.00),
+    "GARCH-t +10% buffer": (0, "t", 1.10),
+}
+
+_GRID = (np.arange(1, 401) - 0.5) / 400
+
+
+def var_es(res, mu, sigma, level, buffer=1.0):
+    # VaR and ES from the fitted (standardised) distribution; ES by averaging the tail quantiles.
+    dist = res.model.distribution
+    k = dist.num_params
+    dparams = res.params.iloc[-k:].to_numpy() if k else None
     a = 1 - level
-    scale = np.sqrt((nu - 2) / nu)
-    q = t.ppf(a, df=nu)
-    var = -(mu + sigma * scale * q)
-    es = -mu + sigma * scale * ((nu + q ** 2) / (nu - 1)) * (t.pdf(q, df=nu) / a)
+    q = float(dist.ppf(a, dparams))
+    tail = np.asarray(dist.ppf(a * _GRID, dparams), dtype=float)
+    var = -(mu + sigma * q) * buffer
+    es = -(mu + sigma * tail.mean()) * buffer
     return var, es
 
 
-def rolling_forecasts(returns):
+def rolling_forecasts(returns, o=0, dist="t", buffer=1.0):
     n = len(returns)
     start = n - TEST_DAYS
     if start < WINDOW:
@@ -107,20 +122,18 @@ def rolling_forecasts(returns):
         end = min(block + REFIT_EVERY, n)
         sample = returns.iloc[first:end]
         model = arch_model(sample, mean="Constant", vol="GARCH",
-                           p=1, q=1, dist="t")
+                           p=1, o=o, q=1, dist=dist)
         res = model.fit(disp="off", last_obs=WINDOW)
         if res.convergence_flag != 0:
             continue
-        mu, nu = float(res.params["mu"]), float(res.params["nu"])
-        if nu <= 2:
-            continue
+        mu = float(res.params["mu"])
         # Forecast for day k uses data up to day k-1 with fixed parameters.
         fc = res.forecast(horizon=1, start=WINDOW - 1, reindex=False)
         var_path = fc.variance["h.1"].to_numpy()
         for j in range(end - block):
             sigma = float(np.sqrt(var_path[j]))
-            v95, e95 = var_es(mu, sigma, nu, 0.95)
-            v99, e99 = var_es(mu, sigma, nu, 0.99)
+            v95, e95 = var_es(res, mu, sigma, 0.95, buffer)
+            v99, e99 = var_es(res, mu, sigma, 0.99, buffer)
             actual = float(sample.iloc[WINDOW + j])
             rows.append({
                 "date": sample.index[WINDOW + j],
@@ -210,10 +223,14 @@ def main():
                     help="self-test on simulated data (no internet)")
     ap.add_argument("--tickers", nargs="*", default=None)
     ap.add_argument("--out", default="backtest_results")
+    ap.add_argument("--compare", action="store_true",
+                    help="compare the live model with improved variants")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
 
     tickers = args.tickers or (["SIM1", "SIM2", "SIM3"] if args.synthetic else TICKERS)
+    if args.compare:
+        return compare(tickers, args)
     summaries, all_days = [], []
     for i, tk in enumerate(tickers):
         try:
@@ -261,6 +278,47 @@ def main():
     for k, v in overall.items():
         print(f"{k:32s} {v}")
     print(f"\nFiles saved in {args.out}/  (send overall.csv and summary_by_stock.csv)")
+
+
+def compare(tickers, args):
+    data = {}
+    for i, tk in enumerate(tickers):
+        try:
+            data[tk] = synthetic_returns(i) if args.synthetic else load_returns(tk)
+        except Exception as e:
+            print(f"{tk:12s} skipped: {e}")
+    table = []
+    for name, (o, dist, buf) in VARIANTS.items():
+        summ, days = [], []
+        for tk, r in data.items():
+            try:
+                df = rolling_forecasts(r, o=o, dist=dist, buffer=buf)
+                summ.append(summarise(tk, df))
+                days.append(df)
+            except Exception as e:
+                print(f"{name} / {tk} skipped: {e}")
+        if not summ:
+            continue
+        summ, days = pd.DataFrame(summ), pd.concat(days)
+        big = days.groupby("signal")["loss"].apply(lambda s: (s > 3).mean() * 100)
+        table.append({
+            "model": name,
+            "breach_95_pct": round(100 * days["breach95"].mean(), 2),
+            "breach_99_pct": round(100 * days["breach99"].mean(), 2),
+            "pass_95": f"{int(summ['pass_95'].sum())}/{len(summ)}",
+            "pass_99": f"{int(summ['pass_99'].sum())}/{len(summ)}",
+            "basel_green": f"{int((summ['basel_zone'] == 'GREEN').sum())}/{len(summ)}",
+            "basel_red": int((summ["basel_zone"] == "RED").sum()),
+            "avg_VaR95": round(days["VaR95"].mean(), 2),
+            "bigloss_green": round(big.get("GREEN", np.nan), 2),
+            "bigloss_red": round(big.get("RED", np.nan), 2),
+        })
+        summ.to_csv(f"{args.out}/compare_{name.split()[0].replace('/', '')}_{dist}_{buf}.csv", index=False)
+        print(f"done: {name}")
+    out = pd.DataFrame(table)
+    out.to_csv(f"{args.out}/model_comparison.csv", index=False)
+    print("\n===== MODEL COMPARISON (targets: 5% and 1%) =====")
+    print(out.to_string(index=False))
 
 
 if __name__ == "__main__":
