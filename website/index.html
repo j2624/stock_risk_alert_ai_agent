@@ -181,10 +181,10 @@ footer a{color:#eef1f3}
 
 <section class="strip band" id="signals" aria-label="Risk signals">
   <div class="wrap">
-    <div class="sig" style="color:var(--green)"><i class="dot pulse"></i><div><b style="color:var(--ink)">Green</b><span>Lower estimated risk · VaR 95% up to 2.42%</span></div></div>
-    <div class="sig" style="color:var(--amber)"><i class="dot pulse" style="animation-delay:.6s"></i><div><b style="color:var(--ink)">Amber</b><span>Elevated estimated risk · between 2.42% and 4.26%</span></div></div>
-    <div class="sig" style="color:var(--red)"><i class="dot pulse" style="animation-delay:1.2s"></i><div><b style="color:var(--ink)">Red</b><span>High estimated risk · VaR 95% of 4.26% or more</span></div></div>
-    <div class="sig" style="color:var(--grey)"><i class="dot"></i><div><b style="color:var(--ink)">Grey</b><span>Stale data, failed checks or models disagree</span></div></div>
+    <div class="sig" style="color:var(--green)"><i class="dot pulse"></i><div><b style="color:var(--ink)">Green · Calm conditions</b><span>Price swings lower than usual · VaR 95% up to 2.42%</span></div></div>
+    <div class="sig" style="color:var(--amber)"><i class="dot pulse" style="animation-delay:.6s"></i><div><b style="color:var(--ink)">Amber · Caution: unsettled</b><span>Moderate swings · VaR 95% between 2.42% and 4.26%</span></div></div>
+    <div class="sig" style="color:var(--red)"><i class="dot pulse" style="animation-delay:1.2s"></i><div><b style="color:var(--ink)">Red · Stormy conditions</b><span>Big swings likely · VaR 95% of 4.26% or more</span></div></div>
+    <div class="sig" style="color:var(--grey)"><i class="dot"></i><div><b style="color:var(--ink)">Grey · Can't assess</b><span>Stale data, failed checks or models disagree</span></div></div>
   </div>
 </section>
 
@@ -234,10 +234,10 @@ footer a{color:#eef1f3}
     <div class="head"><h2>Risk across markets, in 3D</h2><p>Each bar is a real result from the engine: taller means a bigger estimated one-day loss (VaR 95%). Drag to turn it.</p></div>
     <div class="r3wrap"><canvas id="r3" aria-label="3D bar chart of next-day VaR 95% for seven tested stocks"></canvas><div class="r3tags" id="r3tags"></div></div>
     <div class="r3legend">
-      <span><i style="background:var(--green)"></i>Green · VaR up to 2.42%</span>
-      <span><i style="background:var(--amber)"></i>Amber · 2.42% to 4.26%</span>
-      <span><i style="background:var(--red)"></i>Red · 4.26% or more</span>
-      <span><i style="background:var(--grey)"></i>Grey · no colour given (safety check)</span>
+      <span><i style="background:var(--green)"></i>Green · Calm · VaR up to 2.42%</span>
+      <span><i style="background:var(--amber)"></i>Amber · Unsettled · 2.42% to 4.26%</span>
+      <span><i style="background:var(--red)"></i>Red · Stormy · 4.26% or more</span>
+      <span><i style="background:var(--grey)"></i>Grey · Can't assess (safety check)</span>
     </div>
     <p class="small" style="margin-top:10px">Engine test runs, 29 Nov to 2 Dec 2026 (MSFT and AMZN from earlier analysis). Not live prices, not investment advice.</p>
   </div>
@@ -339,14 +339,14 @@ for(const a of document.querySelectorAll('.form-link')){a.href=FORM_URL}
 
 const COL={green:'#1fa35b',amber:'#f2a516',red:'#e8251a',grey:'#8a949c'};
 const STOCKS=[
- {t:'AAPL',n:'Apple',p:2.2696,s:'green',c:'USD',chk:'pass',when:'Model run 29 Nov 2026 · prices to 27 Nov 2026',facts:[['1.53%','Forecast daily volatility'],['3.35%','Expected shortfall 95%'],['3.92%','VaR 99%'],['5.31%','Expected shortfall 99%'],['0.978','Volatility persistence'],['1,254','Trading days modelled'],['+0.012','News sentiment, neutral or mixed'],['88%','News coverage, 44 of 50 events'],['Low','Model disagreement, 0.49%']],sum:'Green: lower estimated risk, though losses remain possible. On 95 of 100 trading days the next-day loss is estimated to stay under this threshold; on the worst 5% of days the average loss is estimated near 3.35%. News over the past week reads neutral or mixed, and the Student-t and Normal GARCH models agree closely.'},
- {t:'MSFT',n:'Microsoft',p:2.8533,s:'amber',c:'USD',chk:null,when:'Earlier experimental analysis',facts:[['2.85%','VaR 95%'],['Amber','Signal']],sum:'Amber: be cautious, elevated estimated risk. The next-day VaR sits above the 2.42% green limit, so short-term swings may be larger than for Apple.'},
- {t:'AMZN',n:'Amazon',p:4.0229,s:'amber',c:'USD',chk:null,when:'Earlier experimental analysis',facts:[['4.02%','VaR 95%'],['Amber','Signal']],sum:'Amber: be cautious, elevated estimated risk and the highest of these three samples, still below the 4.26% red line.'},
- {t:'HSBA.L',n:'HSBC · London',p:2.65,s:'amber',c:'GBP',chk:'delayed',when:'Live engine run 2 Dec 2026 · prices to 30 Nov 2026',facts:[['1.98%','Forecast daily volatility'],['4.31%','Expected shortfall 95%'],['5.08%','VaR 99%'],['7.60%','Expected shortfall 99%'],['Neutral','News sentiment'],['92%','News coverage, 56 events'],['Moderate','Model disagreement']],sum:'Amber: be cautious, elevated estimated risk. London prices on Yahoo arrive one trading session late, so the report says so openly. Signal thresholds were set on US stocks, so treat the colour as indicative.'},
- {t:'RELIANCE.NS',n:'Reliance · India',p:2.59,s:'grey',c:'INR',chk:'jump',when:'Live engine run 2 Dec 2026 · prices to 1 Dec 2026',facts:[['1.66%','Forecast daily volatility'],['3.73%','Expected shortfall 95%'],['4.34%','VaR 99%'],['5.76%','Expected shortfall 99%'],['Negative','News sentiment'],['100%','News coverage, 20 events'],['Low','Model disagreement']],sum:'Grey: the engine found a daily move of 10% or more in the last 30 days and asks for the market data to be checked, so it gives no colour. This is the safety check working as designed.'}
+ {t:'AAPL',n:'Apple',p:2.2696,s:'green',c:'USD',chk:'pass',when:'Model run 29 Nov 2026 · prices to 27 Nov 2026',facts:[['1.53%','Forecast daily volatility'],['3.35%','Expected shortfall 95%'],['3.92%','VaR 99%'],['5.31%','Expected shortfall 99%'],['0.978','Volatility persistence'],['1,254','Trading days modelled'],['+0.012','News sentiment, neutral or mixed'],['88%','News coverage, 44 of 50 events'],['Low','Model disagreement, 0.49%']],sum:'Green, calm conditions: price swings are lower than usual, though losses remain possible. On 95 of 100 trading days the next-day loss is estimated to stay under this threshold; on the worst 5% of days the average loss is estimated near 3.35%. News over the past week reads neutral or mixed, and the Student-t and Normal GARCH models agree closely.'},
+ {t:'MSFT',n:'Microsoft',p:2.8533,s:'amber',c:'USD',chk:null,when:'Earlier experimental analysis',facts:[['2.85%','VaR 95%'],['Amber','Signal']],sum:'Amber, caution: unsettled. The next-day VaR sits above the 2.42% green limit, so short-term swings may be larger than for Apple.'},
+ {t:'AMZN',n:'Amazon',p:4.0229,s:'amber',c:'USD',chk:null,when:'Earlier experimental analysis',facts:[['4.02%','VaR 95%'],['Amber','Signal']],sum:'Amber, caution: unsettled, and the highest of these three samples, still below the 4.26% red line.'},
+ {t:'HSBA.L',n:'HSBC · London',p:2.65,s:'amber',c:'GBP',chk:'delayed',when:'Live engine run 2 Dec 2026 · prices to 30 Nov 2026',facts:[['1.98%','Forecast daily volatility'],['4.31%','Expected shortfall 95%'],['5.08%','VaR 99%'],['7.60%','Expected shortfall 99%'],['Neutral','News sentiment'],['92%','News coverage, 56 events'],['Moderate','Model disagreement']],sum:'Amber, caution: unsettled. London prices on Yahoo arrive one trading session late, so the report says so openly. Signal thresholds were set on US stocks, so treat the colour as indicative.'},
+ {t:'RELIANCE.NS',n:'Reliance · India',p:2.59,s:'grey',c:'INR',chk:'jump',when:'Live engine run 2 Dec 2026 · prices to 1 Dec 2026',facts:[['1.66%','Forecast daily volatility'],['3.73%','Expected shortfall 95%'],['4.34%','VaR 99%'],['5.76%','Expected shortfall 99%'],['Negative','News sentiment'],['100%','News coverage, 20 events'],['Low','Model disagreement']],sum:'Grey, can\'t assess: the engine found a daily move of 10% or more in the last 30 days and asks for the market data to be checked, so it gives no colour. This is the safety check working as designed.'}
 ];
 const SYM={USD:'$',GBP:'£',INR:'₹'};
-const LV={green:['🟢 Lower risk','Expected daily price swings are on the lower side. Losses are still possible.'],amber:['🟡 Medium risk','Expected daily price swings are moderate. Be careful.'],red:['🔴 High risk','Expected daily price swings are large. Bigger losses can happen quickly.'],grey:['⚪ Could not check','We could not check this stock reliably today. Please do not treat it as safe.']};
+const LV={green:['🟢 Calm conditions','Price swings are lower than usual right now. Losses are still possible.'],amber:['🟡 Caution: unsettled','Swings are moderate. Watch closely before deciding.'],red:['🔴 Stormy conditions','Big swings are likely. Higher chance of a sharp fall.'],grey:["⚪ Can't assess",'Data or checks failed, so there is no reliable reading today. Please do not treat it as safe.']};
 const CHK={pass:'✅ Self-check: passed (fresh prices, calculation OK).',delayed:'⚠️ Self-check: passed, but prices are one trading day old.',jump:'⚠️ Self-check: we saw a very big price jump in the last 30 days, so we did not give a colour.'};
 let cur=0,amt=1000;
 const $=id=>document.getElementById(id);
@@ -378,7 +378,7 @@ function render(){
  const grey=s.s==='grey';
  const lv=LV[s.s];
  $('plain').style.borderColor=COL[s.s];
- $('plain').innerHTML=`<div class="lbl">In simple words</div><div class="lvl"></div><p class="m1"></p><p class="m2"></p>${s.chk?'<p class="m3"></p>':''}<p class="small">This is a risk check, not a buy or sell tip. You make the decision.</p>`;
+ $('plain').innerHTML=`<div class="lbl">In simple words</div><div class="lvl"></div><p class="m1"></p><p class="m2"></p>${s.chk?'<p class="m3"></p>':''}<p class="small">This shows risk conditions, not a buy or sell signal. The decision is yours.</p>`;
  $('plain').querySelector('.lvl').textContent=lv[0];
  $('plain').querySelector('.m1').textContent=lv[1];
  $('plain').querySelector('.m2').textContent=grey?'💰 No reliable money estimate today.':`💰 If you invest ${fmt0(amt)}, on a bad day you could lose about ${fmt(Math.round(loss(amt,s.p)))} or more. On most days (19 out of 20) the loss should be smaller.`;
