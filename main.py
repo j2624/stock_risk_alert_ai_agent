@@ -1541,9 +1541,10 @@ def validate_data_freshness(latest_stock_data, ticker="AAPL"):
     elif actual_date == expected_date:
         status = "CURRENT DATA"
 
-    elif (market_for(ticker)[0] not in CALIBRATED_MARKETS
-            and len(sessions) >= 2 and actual_date == sessions[-2]):
-        # Yahoo often publishes non-US daily closes one session late
+    elif len(sessions) >= 2 and actual_date == sessions[-2]:
+        # Yahoo sometimes publishes the latest daily close late (often for
+        # non-US markets, occasionally for US stocks overnight). One missing
+        # session is allowed and flagged in the report; more is blocked.
         status = "DELAYED ONE SESSION"
 
     else:
