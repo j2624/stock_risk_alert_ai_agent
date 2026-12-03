@@ -1049,6 +1049,27 @@ def run_news_intelligence(ticker, company_name):
 
     return news_output
 
+def describe_price_trend(close, window=200, band=1.0):
+    # Plain fact: where the latest close sits against its 200-day average.
+    # Not a forecast and not a buy or sell signal.
+    close = close.dropna()
+    if len(close) < window:
+        return {"trend_status": "Not enough data", "trend_window_days": window,
+                "latest_close": None, "moving_average": None, "percent_from_average": None}
+    latest = float(close.iloc[-1])
+    avg = float(close.iloc[-window:].mean())
+    gap = (latest / avg - 1) * 100
+    if gap > band:
+        status = "Above 200-day average"
+    elif gap < -band:
+        status = "Below 200-day average"
+    else:
+        status = "Near 200-day average"
+    return {"trend_status": status, "trend_window_days": window,
+            "latest_close": round(latest, 4), "moving_average": round(avg, 4),
+            "percent_from_average": round(gap, 2),
+            "trend_note": "Describes recent price position only; not a forecast or a buy/sell signal."}
+
 def run_quantitative_risk(ticker, company_name):
 
     ticker = ticker.strip().upper()
@@ -1116,6 +1137,7 @@ def run_quantitative_risk(ticker, company_name):
         **volatility_output,
         **tail_risk_output,
         "market_shock_detection": shock_output,
+        "price_trend": describe_price_trend(stock_df["Close"]),
         "incomplete_session_excluded": incomplete_bar_excluded,
         "shock_threshold_validated": False,
         "return_type": "Log Return",
