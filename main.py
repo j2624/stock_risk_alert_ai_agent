@@ -208,7 +208,9 @@ def retrieve_stock_data(ticker, period="5y"):
 
     return stock_data
 
-def fit_garch_model(returns, distribution="t"):
+MODEL_NAMES = {"SkewStudent": "GJR-GARCH Skewed Student-t", "StudentsT": "GARCH Student-t"}
+
+def fit_garch_model(returns, distribution="skewt", o=1):
 
     # Prepare return observations
     returns = pd.Series(returns).astype(float)
@@ -225,7 +227,7 @@ def fit_garch_model(returns, distribution="t"):
         raise ValueError("Returns have zero variance")
 
     # Validate supported distribution
-    if distribution not in ["normal", "t"]:
+    if distribution not in ["normal", "t", "skewt"]:
         raise ValueError("Unsupported distribution")
 
     # Create GARCH model
@@ -234,6 +236,7 @@ def fit_garch_model(returns, distribution="t"):
         mean="Constant",
         vol="GARCH",
         p=1,
+        o=o,
         q=1,
         dist=distribution
     )
@@ -276,8 +279,8 @@ def forecast_volatility(fitted_model):
     # Calculate volatility persistence
     persistence = float(
         fitted_model.params["alpha[1]"]
-        +
-        fitted_model.params["beta[1]"]
+        + fitted_model.params["beta[1]"]
+        + 0.5 * fitted_model.params.get("gamma[1]", 0.0)
     )
 
     # Prepare structured output
@@ -295,25 +298,23 @@ def calculate_tail_risk(fitted_model):
 
     sigma = forecast["daily_volatility_percent"]
 
-    # Extract model parameters
     mu = float(fitted_model.params["mu"])
 
-    if "nu" not in fitted_model.params:
-        raise ValueError(
-            "Student-t GARCH model required"
-        )
+    # Standardised (unit-variance) error distribution of the fitted model:
+    # skewed Student-t for the main model, Student-t for the fallback.
+    dist = fitted_model.model.distribution
+    k = dist.num_params
+    if k == 0:
+        raise ValueError("Fat-tailed GARCH model required")
+    dparams = fitted_model.params.iloc[-k:].to_numpy(dtype=float)
 
-    nu = float(fitted_model.params["nu"])
-
-    # Validate model parameters
-    if not np.isfinite([mu, nu, sigma]).all():
+    if not np.isfinite([mu, sigma, *dparams]).all():
         raise ValueError("Invalid model parameters")
 
-    if nu <= 2:
+    if dparams[0] <= 2:
         raise ValueError("Invalid degrees of freedom")
 
-    # Standardise Student-t distribution
-    scale = np.sqrt((nu - 2) / nu)
+    grid = (np.arange(1, 401) - 0.5) / 400
 
     risk_metrics = {}
 
@@ -322,18 +323,14 @@ def calculate_tail_risk(fitted_model):
 
         alpha = 1 - confidence
 
-        q = t.ppf(alpha, df=nu)
+        q = float(dist.ppf(alpha, dparams))
 
         # Value at Risk
-        var = -(mu + sigma * scale * q)
+        var = -(mu + sigma * q)
 
-        # Expected Shortfall
-        es = -mu + (
-            sigma
-            * scale
-            * ((nu + q**2) / (nu - 1))
-            * (t.pdf(q, df=nu) / alpha)
-        )
+        # Expected Shortfall: average of the quantiles beyond VaR
+        tail = np.asarray(dist.ppf(alpha * grid, dparams), dtype=float)
+        es = -(mu + sigma * tail.mean())
 
         if not np.isfinite([var, es]).all():
             raise ValueError("Invalid risk estimates")
@@ -349,9 +346,12 @@ def calculate_tail_risk(fitted_model):
 def monitor_model_disagreement(returns, student_t_fit):
 
     # Fit GARCH Normal benchmark
+    # Benchmark uses the same volatility equation with Normal errors,
+    # so the comparison isolates the choice of error distribution.
     normal_fit = fit_garch_model(
         returns,
-        distribution="normal"
+        distribution="normal",
+        o=student_t_fit.model.volatility.o
     )
 
     # Generate both volatility forecasts
@@ -395,8 +395,8 @@ def monitor_model_disagreement(returns, student_t_fit):
 
     # Return structured monitoring results
     return {
-        "benchmark_model": "GARCH Normal",
-        "primary_model": "GARCH Student-t",
+        "benchmark_model": "GJR-GARCH Normal" if student_t_fit.model.volatility.o else "GARCH Normal",
+        "primary_model": MODEL_NAMES.get(type(student_t_fit.model.distribution).__name__, "GARCH Student-t"),
 
         "garch_normal_volatility_percent": float(
             normal_vol
@@ -1091,10 +1091,15 @@ def run_quantitative_risk(ticker, company_name):
     returns = stock_df["log_ret"]
 
     # Fit GARCH model
-    fitted_model = fit_garch_model(
-        returns,
-        distribution="t"
-    )
+    # Main model: GJR-GARCH(1,1) with skewed Student-t errors (best in the
+    # 3-year backtest). Falls back to GARCH(1,1) Student-t if it fails to fit.
+    try:
+        fitted_model = fit_garch_model(returns, distribution="skewt", o=1)
+        model_name = "GJR-GARCH(1,1) Skewed Student-t"
+        calculate_tail_risk(fitted_model)
+    except (RuntimeError, ValueError):
+        fitted_model = fit_garch_model(returns, distribution="t", o=0)
+        model_name = "GARCH(1,1) Student-t (fallback)"
 
     # Generate volatility forecast
     volatility_output = forecast_volatility(
@@ -1126,7 +1131,7 @@ def run_quantitative_risk(ticker, company_name):
         "company": company_name,
         "market": market[3],
         "currency": market[1],
-        "model": "GARCH(1,1) Student-t",
+        "model": model_name,
         "latest_stock_data": (
             stock_df.index.max().isoformat()
         ),
@@ -1252,7 +1257,7 @@ def generate_financial_signal(report):
         config = json.loads(Path(__file__).with_name("financial_risk_config.json").read_text(encoding="utf-8-sig"))
         green = config["green_threshold"]
         red = config["red_threshold"]
-        if (config.get("model") != "GARCH(1,1) Student-t"
+        if (config.get("model") not in ("GARCH(1,1) Student-t", "GJR-GARCH(1,1) Skewed Student-t")
                 or config.get("risk_metric") != "VaR_95"
                 or config.get("forecast_horizon") != "Next Trading Day"
                 or (green, red) != (2.418991048119106, 4.262167018491684)):

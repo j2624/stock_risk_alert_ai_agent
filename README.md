@@ -22,8 +22,8 @@ An experimental AI agent that estimates a stock's **next-trading-day risk** and 
 n8n form (symbol + market + email)
    └─► HTTP request (API key) ─► Modal web endpoint (FastAPI, main.py)
                                    ├─ Yahoo Finance daily closes (5 years)
-                                   ├─ GARCH(1,1) Student-t → volatility, VaR, ES
-                                   ├─ GARCH Normal benchmark → model disagreement
+                                   ├─ GJR-GARCH(1,1) skewed Student-t → volatility, VaR, ES
+                                   ├─ GJR-GARCH Normal benchmark → model disagreement
                                    ├─ Google News RSS → FinBERT sentiment, MiniLM de-duplication
                                    └─ Safety checks → signal
    └─► n8n gate (If) ─► Gmail report to the requester
@@ -46,7 +46,7 @@ Thresholds were calibrated on 20 US stocks, so for other markets the report flag
 - A bar for a session that is still open is excluded before modelling.
 - Outside the US, data that is exactly one session late (common on Yahoo) is accepted with a visible warning. Anything older is blocked.
 - If Yahoo leaves the newest adjusted close empty, it is rebuilt from the raw close and the latest adjustment ratio.
-- VaR/ES consistency, model convergence and GARCH Normal vs Student-t disagreement are checked on every run.
+- VaR/ES consistency, model convergence and Normal vs skewed-t disagreement are checked on every run.
 
 ## Repository layout
 
@@ -84,3 +84,20 @@ modal deploy modal_app.py
 ## Author
 
 **Jyothi Prabhu (Sparky)** · [Kaggle](https://www.kaggle.com/jyothiprabhu) · [GitHub](https://github.com/j2624)
+
+## Backtest
+
+`backtest/var_backtest.py` replays the model day by day on 20 stocks in 6 markets over the last 3 years
+(15,000 stock-days) and checks every one-day VaR forecast against the next day's real loss
+(Kupiec, Christoffersen and Basel traffic-light tests). Run on Kaggle or Colab with internet:
+`python var_backtest.py` (live model) or `python var_backtest.py --compare` (model comparison).
+
+| Model | Beyond VaR 95% (target 5%) | Beyond VaR 99% (target 1%) | Pass 95% | Pass 99% | Basel green |
+|---|---|---|---|---|---|
+| GARCH-t (previous) | 5.69% | 1.33% | 14/20 | 16/20 | 13/20 |
+| GJR-GARCH-t | 5.53% | 1.27% | 16/20 | 16/20 | 16/20 |
+| **GJR-GARCH skewed-t (current)** | **5.42%** | **1.17%** | **19/20** | **18/20** | **16/20** |
+| GARCH-t +10% buffer | 4.63% | 1.01% | 18/20 | 20/20 | 15/20 |
+
+No stock fell in the Basel red zone under any model. Losses over 3% were about 6-7x more common
+on RED-signal days than on GREEN-signal days. Results are historical and do not guarantee future accuracy.
